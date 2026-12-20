@@ -27,7 +27,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 ## Modes and presets
 
 - [ ] 020 Detect document type
-- [ ] 021 Detect colour
+- [x] 021 Detect colour
 - [ ] 022 Detect paper size
 - [ ] 023 Custom named scan profiles
 - [ ] 024 Remember per-profile settings
@@ -57,10 +57,10 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 045 Preview before final scan
 - [ ] 046 Fast low-resolution preview
 - [ ] 047 Pre-scan area selection
-- [ ] 048 Document edge detection
-- [ ] 049 Auto crop
-- [ ] 050 Detect multiple photos
-- [ ] 051 Save detected photos separately
+- [x] 048 Document edge detection
+- [x] 049 Auto crop
+- [x] 050 Detect multiple photos
+- [x] 051 Save detected photos separately
 - [ ] 052 Zoom in and out
 - [ ] 053 Fit to window
 - [ ] 054 Actual size
@@ -72,7 +72,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 060 Exact crop dimensions
 - [ ] 061 Independent regions
 - [ ] 062 Remember selection
-- [ ] 063 Before and after preview
+- [x] 063 Before and after preview
 - [ ] 064 Full screen preview
 
 ## Image enhancement
@@ -80,23 +80,23 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 065 Automatic deskew
 - [ ] 066 Automatic rotation
 - [ ] 067 Upside-down detection
-- [ ] 068 Auto brightness
-- [ ] 069 Auto contrast
+- [x] 068 Auto brightness
+- [x] 069 Auto contrast
 - [ ] 070 Auto white background
-- [ ] 071 Remove grey backgrounds
+- [x] 071 Remove grey backgrounds
 - [ ] 072 Shadow removal
 - [ ] 073 Faded text enhancement
-- [ ] 074 Sharpen blurry text
-- [ ] 075 Noise reduction
+- [x] 074 Sharpen blurry text
+- [x] 075 Noise reduction
 - [ ] 076 Black border removal
-- [ ] 077 Blank detection
-- [ ] 078 Automatic blank removal
+- [x] 077 Blank detection
+- [x] 078 Automatic blank removal
 - [ ] 079 Show-through reduction
-- [ ] 080 Adjustable monochrome threshold
-- [ ] 081 Adaptive threshold
-- [ ] 082 Text enhancement
+- [x] 080 Adjustable monochrome threshold
+- [x] 081 Adaptive threshold
+- [x] 082 Text enhancement
 - [ ] 083 Punch hole removal
-- [ ] 084 Dust and speckle removal
+- [x] 084 Dust and speckle removal
 - [ ] 085 Staple and edge mark cleanup
 - [ ] 086 Remove background colours
 - [ ] 087 Perspective correction
@@ -104,14 +104,14 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 089 Spine shadow removal
 - [ ] 090 Descreen magazines
 - [ ] 091 Moiré reduction
-- [ ] 092 Colour dropout
+- [x] 092 Colour dropout
 - [ ] 093 Selective colour enhancement
 - [ ] 094 Adaptive sharpening
 - [ ] 095 Clipped edge detection
 - [ ] 096 Poor quality warnings
-- [ ] 097 Duplicate page detection
-- [ ] 098 Original versus enhanced comparison
-- [ ] 099 Apply corrections to all pages
+- [x] 097 Duplicate page detection
+- [x] 098 Original versus enhanced comparison
+- [x] 099 Apply corrections to all pages
 
 ## Page management
 
@@ -134,7 +134,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 116 Reverse order
 - [x] 117 Rotate multiple pages
 - [x] 118 Crop multiple pages
-- [ ] 119 Remove blank pages in bulk
+- [x] 119 Remove blank pages in bulk
 - [x] 120 Odd and even sorting
 - [x] 121 Interleave fronts and backs
 - [x] 122 Reverse backs automatically
@@ -256,13 +256,13 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 226 Change output DPI
 - [ ] 227 Lossless PDF compression
 - [ ] 228 Save original and enhanced copies
-- [ ] 229 Copy image to clipboard
+- [x] 229 Copy image to clipboard
 
 ## Destinations
 
 - [ ] 230 Email
 - [ ] 231 Photocopy mode
-- [ ] 232 Scan to clipboard
+- [x] 232 Scan to clipboard
 - [ ] 233 macOS Share menu
 - [ ] 234 AirDrop
 - [ ] 235 Google Drive integration
@@ -340,9 +340,9 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 298 Long receipts in sections
 - [x] 299 Book splitting
 - [ ] 300 Curvature correction
-- [ ] 301 Multiple receipts
-- [ ] 302 Multiple business cards
-- [ ] 303 Multiple photos
+- [x] 301 Multiple receipts
+- [x] 302 Multiple business cards
+- [x] 303 Multiple photos
 - [ ] 304 Enlarge small originals
 - [ ] 305 Contact sheets
 - [ ] 306 Front and back side by side
@@ -350,24 +350,24 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 ## Photography
 
 - [ ] 307 Restore faded colours
-- [ ] 308 White balance
-- [ ] 309 Colour temperature
-- [ ] 310 Saturation
-- [ ] 311 Hue
-- [ ] 312 Exposure
-- [ ] 313 Gamma
-- [ ] 314 Highlights and shadows
-- [ ] 315 RGB channels
+- [x] 308 White balance
+- [x] 309 Colour temperature
+- [x] 310 Saturation
+- [x] 311 Hue
+- [x] 312 Exposure
+- [x] 313 Gamma
+- [x] 314 Highlights and shadows
+- [x] 315 RGB channels
 - [ ] 316 Histogram
 - [ ] 317 Levels and curves
-- [ ] 318 Black and white point selection
-- [ ] 319 Sharpening
+- [x] 318 Black and white point selection
+- [x] 319 Sharpening
 - [ ] 320 Red-eye removal
 - [ ] 321 Scratch reduction
-- [ ] 322 Photo restoration filters
+- [x] 322 Photo restoration filters
 - [ ] 323 ICC profiles
 - [ ] 324 Colour calibration
-- [ ] 325 Negative conversion
+- [x] 325 Negative conversion
 - [ ] 326 Infrared cleaning (H)
 - [ ] 327 Film and slide acquisition (H)
 - [ ] 328 Hardware multi-exposure (H)

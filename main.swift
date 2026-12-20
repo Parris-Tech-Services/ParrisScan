@@ -23,6 +23,7 @@ struct Page: Codable {
  var crop = CGRect(x:0,y:0,width:1,height:1)
  var light = 0.0
  var contrast = 1.0
+ var fx=Adjustments()
  var angle = 0.0
  func render(_ small:Bool = false) throws -> CGImage {
  guard let src = CGImageSourceCreateWithURL(url as CFURL,nil),
@@ -35,8 +36,9 @@ struct Page: Codable {
  im = im.transformed(by:t).composited(over:CIImage(color:.white)).cropped(to:e)
  }
  im = im.cropped(to:CGRect(x:crop.minX*e.width,y:(1-crop.maxY)*e.height,width:crop.width*e.width,height:crop.height*e.height).integral.intersection(e))
- im = im.applyingFilter("CIColorControls",parameters:["inputSaturation":mode == 0 ? 1.0 : 0.0,"inputBrightness":light,"inputContrast":contrast])
- if mode == 2 { im = im.applyingFilter("CIColorThreshold",parameters:["inputThreshold":0.5]) }
+ im = fx.apply(im)
+ im = im.applyingFilter("CIColorControls",parameters:["inputSaturation":mode == 0 ? fx.saturation : 0.0,"inputBrightness":light,"inputContrast":contrast])
+ if mode == 2 { im = im.applyingFilter("CIColorThreshold",parameters:["inputThreshold":fx.threshold]) }
  guard let out = context.createCGImage(im,from:im.extent) else {throw Problem("Couldn’t render the page.")}
  return out
  }
@@ -189,6 +191,7 @@ struct Screen:View {
  @AppStorage("quality") var quality=0.88
  @State var split=false
  @State var selection=CGRect.zero
+ @State var adjusting=false
  @State var deleting=false
  var full:Bool {s.target>0 && s.pages.count>=s.target}
  func pick(_ label:String,_ value:Binding<Int>,_ names:[String])->some View{
@@ -274,6 +277,20 @@ struct Screen:View {
  Spacer()
  Button("Move earlier"){move(-1)}.disabled(s.index==0)
  Button("Move later"){move(1)}.disabled(s.index+1>=s.pages.count)
+ }
+ HStack{
+ Button("Adjust…"){adjusting=true}.sheet(isPresented:$adjusting){Adjust(s:s,values:s.pages[s.index].fx)}
+ Menu("Enhance"){
+ Button("Auto crop"){s.detect(false)}
+ Button("Separate rectangular originals"){s.detect(true)}
+ Button("Detect blanks and duplicates"){s.audit(false)}
+ Button("Remove likely blanks"){s.audit(true)}
+ Button("Auto colour or grey"){s.process{pages,i in var p=pages; p[i].mode=0;let m=try p[i].metrics();p[i].mode=m.colour ? 0 : 1;return (p,m.colour ? "Colour detected":"Greyscale detected")}}
+ Button("Clean text"){change{$0.fx.adaptive=true;$0.fx.threshold=0.88;$0.fx.sharpness=0.5;$0.mode=2}}
+ Button("Lighten paper"){change{$0.fx.white=0.78;$0.fx.black=0.1}}
+ Button("Restore colour"){change{$0.mode=0;$0.fx.auto=true;$0.fx.saturation=1.18;$0.fx.denoise=true}}
+ }
+ Button("Copy image"){if let im=try? s.pages[s.index].render(){NSPasteboard.general.clearContents();NSPasteboard.general.writeObjects([NSImage(cgImage:im,size:.zero)])}}
  }
  preview(s.pages[s.index])
  Text("Drag on the preview to crop. Reset restores the whole page.").font(.callout).foregroundColor(.secondary)

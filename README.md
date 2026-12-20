@@ -11,3 +11,5 @@ See the [numbered feature checklist](CHECKLIST.md). Unchecked items are planned 
 Run `build/ParrisScan.app/Contents/MacOS/Scan --verify` after building to exercise synthetic pages without opening the scanner. Use one instance at a time. Recovery data including original page images stays in ~/Library/Application Support/ParrisScan/Current until normal exit or document reset. A crash leaves the last autosave for the next launch.
 
 Import converts PDF pages to images. Forms, signatures, links and existing text layers are not preserved. Enable OCR to add a new text layer. Manual duplex expects all fronts followed by all backs. Choose reverse backs if scanned in reverse order. Page commands are in the Pages menu.
+
+Adjust shows a comparison with the original. Enhance can extract rectangles as pages. Review these before using separate-file export. Colour and blank detection sample a 100 × 100 preview and duplicates use coarse luminance. These are heuristics. Inspect faint originals before discarding anything. Use Pages → Undo page change if needed.
