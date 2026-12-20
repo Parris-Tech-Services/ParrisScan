@@ -25,3 +25,23 @@ ImageCaptureCore discovery lists USB and remote devices advertised by macOS. Sel
 History is opt-in. It keeps paths, file fingerprints, timestamps, sizes and notes in a local JSON catalogue. Search PDF text reads available unlocked documents on demand. Smart collections include Today and Duplicates. Trash, restore and archive apply to records only. Clearing history leaves files alone. Output offers macOS sharing, email composition and AirDrop pickers. Printing presents a dialog for the first output file. Mounted network folders can be saved as favourites. No sharing or printing is performed by tests.
 
 Pages → Combine uses selection order in the document, or all pages if only one is selected. Crop both sides before making an ID sheet. A3 and receipt layouts place non-overlapping sections next to one another without automatic seam alignment. The composite is inserted first and can be saved separately. Zoom shows pixel dimensions and a histogram. Select another page for comparison.
+
+## Local batch processing
+
+Run `build/ParrisScan.app/Contents/MacOS/Scan --job job.json` from Terminal or a Shortcuts Run Shell Script action. It reads files, never starts hardware and prints output paths as JSON. An AppleScript wrapper is included in `tools/RunJob.applescript`. Pass the absolute job and app paths to osascript. Only run jobs you trust.
+
+```json
+{
+  "sources": ["/absolute/path/input.pdf"],
+  "output": "/absolute/path/results",
+  "name": "Packet",
+  "formats": ["pdf","png"],
+  "ocr": true,
+  "split": "blank",
+  "chunk": 0,
+  "originals": true,
+  "autoEnhance": true
+}
+```
+
+Omit split to keep every page. Blank, barcode and QR separators are discarded from output, including any other content on that page. Use dedicated separator sheets. Set split to `barcode` or `qr` with `barcodeNames` true to use sanitised codes in names. Check results before deleting originals. Originals means PNG copies of rendered input pages. Supported formats are pdf, jpeg, png, tiff, multipage-tiff, heic and bmp.

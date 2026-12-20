@@ -12,7 +12,11 @@
 	<string>ParrisScan</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.2.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Save your Canon scans as PDFs on your Desktop.</string>
+	<string>Import and save documents you choose on the Desktop.</string>
 </dict>
 </plist>

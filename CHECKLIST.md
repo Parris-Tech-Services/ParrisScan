@@ -159,16 +159,16 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 138 Hardware progress percentage (H)
 - [ ] 139 Estimated remaining time
 - [ ] 140 Scan queue
-- [ ] 141 Batch process existing documents
+- [x] 141 Batch process existing documents
 - [x] 142 Split every N pages
-- [ ] 143 Blank separators
-- [ ] 144 Barcode separators
-- [ ] 145 QR separators
-- [ ] 146 Barcode filenames
+- [x] 143 Blank separators
+- [x] 144 Barcode separators
+- [x] 145 QR separators
+- [x] 146 Barcode filenames
 - [ ] 147 Watched folders
-- [ ] 148 Command-line automation
+- [x] 148 Command-line automation
 - [ ] 149 Shortcuts integration
-- [ ] 150 AppleScript
+- [x] 150 AppleScript
 - [ ] 151 Scheduled processing
 - [x] 152 Launch app after saving
 
@@ -251,11 +251,11 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 221 Markdown
 - [ ] 222 EPUB
 - [ ] 223 Raw scanner data (H)
-- [ ] 224 Multiple formats at once
+- [x] 224 Multiple formats at once
 - [x] 225 Output dimensions
 - [x] 226 Change output DPI
 - [x] 227 Lossless PDF compression
-- [ ] 228 Save original and enhanced copies
+- [x] 228 Save original and enhanced copies
 - [x] 229 Copy image to clipboard
 
 ## Destinations
@@ -374,7 +374,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Interface
 
-- [ ] 329 Original app icon
+- [x] 329 Original app icon
 - [ ] 330 Labelled toolbar
 - [x] 331 Collapsible sidebar
 - [x] 332 Thumbnail navigation
@@ -420,7 +420,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 369 Protect partial batches
 - [ ] 370 Actionable errors
 - [ ] 371 Diagnostic logs
-- [ ] 372 Version information
+- [x] 372 Version information
 - [ ] 373 Software updates
 - [ ] 374 Settings backup and restore
 - [x] 375 Privacy settings

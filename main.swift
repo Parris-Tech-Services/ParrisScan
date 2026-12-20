@@ -28,7 +28,7 @@ struct Page: Codable {
  var angle = 0.0
  func render(_ small:Bool = false) throws -> CGImage {
  guard let src = CGImageSourceCreateWithURL(url as CFURL,nil),
- let raw = small ? CGImageSourceCreateThumbnailAtIndex(src,0,[kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceThumbnailMaxPixelSize:1000] as CFDictionary) : CGImageSourceCreateImageAtIndex(src,0,nil) else { throw Problem("Couldn’t read the scanned page.") }
+ let raw = small ? CGImageSourceCreateThumbnailAtIndex(src,0,[kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceThumbnailMaxPixelSize:1000] as [CFString:Any] as CFDictionary) : CGImageSourceCreateImageAtIndex(src,0,nil) else { throw Problem("Couldn’t read the scanned page.") }
  var im = CIImage(cgImage:raw).oriented([.up,.right,.down,.left][turns])
  im = im.transformed(by:CGAffineTransform(translationX:-im.extent.minX,y:-im.extent.minY))
  let e = im.extent
@@ -390,6 +390,7 @@ struct Screen:View {
  }.frame(minWidth:1090,minHeight:640)
  }
 }
+commandLine()
 let app=NSApplication.shared
 if CommandLine.arguments.contains("--verify"){
  do {try verify()} catch {print(error);exit(1)}

@@ -1,3 +1,4 @@
+import SwiftUI
 import AppKit
 import PDFKit
 
@@ -60,5 +61,13 @@ func verify() throws {
     let card=try layout([p,b],as:.card,in:root)
     let composite=try card.render()
     precondition(composite.width==2480 && composite.height==3508)
+    let job=Job(sources:[p.url.path,blank.url.path,b.url.path],output:root.path,name:"Programmatic",formats:["pdf","jpeg"],ocr:false,split:"blank",originals:true)
+    let files=try job.execute()
+    precondition(files.count==6)
+    let host=NSHostingView(rootView:Screen(s:st))
+    host.frame=NSRect(x:0,y:0,width:1140,height:740)
+    host.layoutSubtreeIfNeeded()
+    print("Workspace minimum",host.fittingSize)
+    precondition(host.fittingSize.width<1300 && host.fittingSize.height<850)
     print("Synthetic document tests passed")
 }
