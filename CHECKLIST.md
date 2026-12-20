@@ -33,8 +33,8 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 024 Remember per-profile settings
 - [ ] 025 Receipt mode
 - [ ] 026 ID card mode
-- [ ] 027 Manual duplex mode
-- [ ] 028 Book mode
+- [x] 027 Manual duplex mode
+- [x] 028 Book mode
 - [ ] 029 Invoice mode
 - [ ] 030 Passport mode
 - [ ] 031 Business card mode
@@ -115,35 +115,35 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Page management
 
-- [ ] 100 Thumbnail sidebar
-- [ ] 101 Drag to reorder
-- [ ] 102 Multiple selection
-- [ ] 103 Select all pages
-- [ ] 104 Insert at position
-- [ ] 105 Duplicate pages
-- [ ] 106 Undo and redo edits
-- [ ] 107 Recover deleted pages
-- [ ] 108 Combine PDFs
-- [ ] 109 Import images
-- [ ] 110 Import PDFs
+- [x] 100 Thumbnail sidebar
+- [x] 101 Drag to reorder
+- [x] 102 Multiple selection
+- [x] 103 Select all pages
+- [x] 104 Insert at position
+- [x] 105 Duplicate pages
+- [x] 106 Undo and redo edits
+- [x] 107 Recover deleted pages
+- [x] 108 Combine PDFs
+- [x] 109 Import images
+- [x] 110 Import PDFs
 - [ ] 111 Append to existing PDF
 - [ ] 112 Split PDF at selected pages
-- [ ] 113 Extract selected pages
-- [ ] 114 Save selection only
+- [x] 113 Extract selected pages
+- [x] 114 Save selection only
 - [ ] 115 Move between documents
-- [ ] 116 Reverse order
-- [ ] 117 Rotate multiple pages
-- [ ] 118 Crop multiple pages
+- [x] 116 Reverse order
+- [x] 117 Rotate multiple pages
+- [x] 118 Crop multiple pages
 - [ ] 119 Remove blank pages in bulk
-- [ ] 120 Odd and even sorting
-- [ ] 121 Interleave fronts and backs
-- [ ] 122 Reverse backs automatically
-- [ ] 123 Insert blank pages
+- [x] 120 Odd and even sorting
+- [x] 121 Interleave fronts and backs
+- [x] 122 Reverse backs automatically
+- [x] 123 Insert blank pages
 - [ ] 124 Page numbering
-- [ ] 125 Page range selection
+- [x] 125 Page range selection
 - [ ] 126 Multiple open documents
 - [ ] 127 Side-by-side comparison
-- [ ] 128 Split book spreads
+- [x] 128 Split book spreads
 - [ ] 129 Document tabs
 
 ## Batch scanning
@@ -190,8 +190,8 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 166 Region OCR
 - [ ] 167 Confidence indicators
 - [ ] 168 Highlight uncertain words
-- [ ] 169 OCR existing PDFs
-- [ ] 170 OCR existing images
+- [x] 169 OCR existing PDFs
+- [x] 170 OCR existing images
 - [ ] 171 Handwriting mode
 - [ ] 172 Language auto-detection controls
 - [ ] 173 Recognise barcodes
@@ -201,7 +201,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 177 Extract websites
 - [ ] 178 Extract dates and monetary values
 - [ ] 179 Translate
-- [ ] 180 Repeat OCR without rescanning
+- [x] 180 Repeat OCR without rescanning
 
 ## PDF
 
@@ -338,7 +338,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 296 Automatic stitching
 - [ ] 297 A3 via A4 sections
 - [ ] 298 Long receipts in sections
-- [ ] 299 Book splitting
+- [x] 299 Book splitting
 - [ ] 300 Curvature correction
 - [ ] 301 Multiple receipts
 - [ ] 302 Multiple business cards
@@ -377,13 +377,13 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 329 Original app icon
 - [ ] 330 Labelled toolbar
 - [ ] 331 Collapsible sidebar
-- [ ] 332 Thumbnail navigation
+- [x] 332 Thumbnail navigation
 - [ ] 333 Preferences window
 - [ ] 334 Advanced settings
 - [ ] 335 Simple and advanced modes
 - [ ] 336 Shortcut customisation
 - [ ] 337 Additional shortcuts
-- [ ] 338 Context menus
+- [x] 338 Context menus
 - [ ] 339 Drop file import
 - [ ] 340 Quick Look
 - [ ] 341 Completion notifications
@@ -402,10 +402,10 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Reliability
 
-- [ ] 354 Session autosave
-- [ ] 355 Crash recovery
-- [ ] 356 Reboot recovery
-- [ ] 357 Resume interrupted sessions
+- [x] 354 Session autosave
+- [x] 355 Crash recovery
+- [x] 356 Reboot recovery
+- [x] 357 Resume interrupted sessions
 - [ ] 358 Retry scanner errors
 - [ ] 359 USB disconnect recovery
 - [ ] 360 Busy troubleshooting

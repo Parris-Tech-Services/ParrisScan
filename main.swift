@@ -15,7 +15,7 @@ struct Problem: LocalizedError {
  var errorDescription:String? { message }
  init(_ s:String){message=s}
 }
-struct Page {
+struct Page: Codable {
  let url:URL
  let dpi:Int
  var mode:Int
@@ -101,23 +101,37 @@ func stamp() -> String {
  let f = DateFormatter();f.dateFormat="yyyy-MM-dd HH.mm.ss";return "Scan "+f.string(from:Date())
 }
 class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
- @Published var pages = [Page]()
- @Published var index = 0
+ var restoring = false
+ @Published var selection = Set<Int>()
+ @Published var past = [Session]()
+ @Published var future = [Session]()
+ @Published var pages = [Page]() {
+   willSet {
+     if !restoring {
+       past.append(snapshot)
+       if past.count>50 {past.removeFirst()}
+       future.removeAll()
+     }
+   }
+   didSet {selection=[];if !restoring {dirty=true}}
+ }
+ @Published var index = 0 {didSet{if selection.count<=1{selection=[]}}}
  @Published var busy = ""
  @Published var note = "Place page 1 face down on the glass."
- @Published var name = stamp()
+ @Published var name = stamp() {didSet{checkpoint()}}
  @Published var folder = FileManager.default.urls(for:.desktopDirectory,in:.userDomainMask)[0]
- @Published var dirty = false
- @Published var target = 1
+ @Published var dirty = false {didSet{checkpoint()}}
+ @Published var target = 1 {didSet{checkpoint()}}
  var child:Process?
  var window:NSWindow!
- let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+ var temp = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("ParrisScan/Current")
  func applicationDidFinishLaunching(_ n:Notification){
- window = NSWindow(contentRect:NSRect(x:0,y:0,width:980,height:690),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+ recover()
+ window = NSWindow(contentRect:NSRect(x:0,y:0,width:1140,height:690),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
  window.delegate=self
  window.title="Scan to Desktop  •  Canon MG3060"
  window.contentView=NSHostingView(rootView:Screen(s:self))
- window.contentMinSize=NSSize(width:906,height:640)
+ window.contentMinSize=NSSize(width:1090,height:640)
  window.center();window.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
  }
  func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool{true}
@@ -152,14 +166,15 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  }
  do{try FileManager.default.createDirectory(at:temp,withIntermediateDirectories:true,attributes:[.posixPermissions:448]);try proc.run()}catch{busy="";child=nil;note=error.localizedDescription}
  }
- func save(_ format:Int,_ ocr:Bool,_ split:Bool,_ quality:Double){
+ func save(_ format:Int,_ ocr:Bool,_ split:Bool,_ quality:Double,only:[Int]?=nil){
+ let output=only?.map{pages[$0]} ?? pages
  let base=name.trimmingCharacters(in:.whitespacesAndNewlines)
  guard !base.isEmpty && !base.hasPrefix(".") && !base.contains("/") && !base.contains(":") else {note="Choose a valid filename.";return}
  busy=ocr && format==0 ? "Recognising text and saving…" : "Saving…"
- DispatchQueue.global(qos:.userInitiated).async { [pages,folder] in
+ DispatchQueue.global(qos:.userInitiated).async { [folder] in
  do{
- let urls=try export(pages,folder,base,format,ocr,split,quality)
- DispatchQueue.main.async {self.busy="";self.dirty=false;self.note="Saved to \(folder.lastPathComponent). Start a new document or save another copy.";NSWorkspace.shared.activateFileViewerSelecting(urls)}
+ let urls=try export(output,folder,base,format,ocr,split,quality)
+ DispatchQueue.main.async {self.busy="";if only==nil {self.dirty=false};self.note="Saved to \(folder.lastPathComponent). Start a new document or save another copy.";NSWorkspace.shared.activateFileViewerSelecting(urls)}
  }catch{DispatchQueue.main.async{self.busy="";self.note=error.localizedDescription}}
  }
  }
@@ -277,8 +292,10 @@ struct Screen:View {
  HStack(spacing:0){
  setup
  Divider()
+ Pages(s:s)
+ Divider()
  VStack{
- HStack{Text("Page review").font(.title2.bold());Spacer();Button("New document"){if s.canClear(){s.pages=[];s.index=0;s.dirty=false;s.name=stamp();s.note="Place page 1 face down on the glass."}}}
+ HStack{Text("Page review").font(.title2.bold());Spacer();Button("New document"){s.resetDocument()}}
  Divider()
  if s.pages.indices.contains(s.index){review}else{
  Spacer()
@@ -294,17 +311,12 @@ struct Screen:View {
  if !s.busy.isEmpty{ProgressView().controlSize(.small);Text(s.busy);Spacer();if s.child != nil{Button("Cancel scan"){s.child?.terminate()}}}
  else{Text(s.note).lineLimit(2);Spacer();Text("\(s.pages.count) / "+(s.target==0 ? "∞" : "\(s.target)")).monospacedDigit()}
  }.padding(.horizontal,18).frame(height:46)
- }.frame(minWidth:906,minHeight:640)
+ }.frame(minWidth:1090,minHeight:640)
  }
 }
 let app=NSApplication.shared
 if CommandLine.arguments.contains("--verify"){
- let dir=URL(fileURLWithPath:FileManager.default.currentDirectoryPath).appendingPathComponent("test")
- var a=Page(url:dir.appendingPathComponent("sheet.jpeg"),dpi:150,mode:2)
- a.turns=1
- var b=Page(url:dir.appendingPathComponent("second.jpeg"),dpi:300,mode:1)
- b.crop=CGRect(x:0,y:0,width:0.8,height:0.9)
- for i in 0...3{print(try export([a,b],dir,"Check",i,true,false,0.9))}
+ do {try verify()} catch {print(error);exit(1)}
  exit(0)
 }
 let studio=Studio()

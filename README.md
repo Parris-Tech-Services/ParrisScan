@@ -7,3 +7,7 @@ On macOS Ventura with Xcode Command Line Tools, run `./build.sh` and open `build
 Choose the format, paper size and resolution. Place a sheet face down, scan and review each page, then save. Searchable PDF uses on-device OCR. Desktop is the default output folder.
 
 See the [numbered feature checklist](CHECKLIST.md). Unchecked items are planned work. Features requiring specialised hardware depend on the scanner and driver.
+
+Run `build/ParrisScan.app/Contents/MacOS/Scan --verify` after building to exercise synthetic pages without opening the scanner. Use one instance at a time. Recovery data including original page images stays in ~/Library/Application Support/ParrisScan/Current until normal exit or document reset. A crash leaves the last autosave for the next launch.
+
+Import converts PDF pages to images. Forms, signatures, links and existing text layers are not preserved. Enable OCR to add a new text layer. Manual duplex expects all fronts followed by all backs. Choose reverse backs if scanned in reverse order. Page commands are in the Pages menu.
