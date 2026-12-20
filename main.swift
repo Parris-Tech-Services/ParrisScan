@@ -157,14 +157,18 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  var remaining=0
  @Published var output=OutputOptions()
  var share:NSSharingServicePicker?
+ let devices=Discovery()
+ @Published var timeout=180
+ @Published var retry=true
  var child:Process?
  var window:NSWindow!
  var temp = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("ParrisScan/Current")
  func applicationDidFinishLaunching(_ n:Notification){
  recover()
+ devices.refresh()
  window = NSWindow(contentRect:NSRect(x:0,y:0,width:1140,height:690),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
  window.delegate=self
- window.title="Scan to Desktop  •  Canon MG3060"
+ window.title="ParrisScan"
  window.contentView=NSHostingView(rootView:Screen(s:self))
  window.contentMinSize=NSSize(width:1090,height:640)
  window.center();window.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
@@ -182,13 +186,23 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  func scan(_ dpi:Int,_ size:Int,_ mode:Int,_ replace:Bool=false){
  guard busy.isEmpty else{return}
  if let space=try? temp.deletingLastPathComponent().resourceValues(forKeys:[.volumeAvailableCapacityKey]).volumeAvailableCapacity,space<200_000_000 {note="Free at least 200 MB before scanning.";return}
+ guard let device=devices.selected else{note="Select an available scanner. Open scanner details for troubleshooting.";return}
  let proc=Process(), id=UUID().uuidString, log=Pipe()
  proc.executableURL=Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("Capture")
- proc.arguments=[temp.path,String(dpi),String(custom ? mmWidth:dims[size][0]),String(custom ? mmHeight:dims[size][1]),id]
+ proc.arguments=[temp.path,String(dpi),String(custom ? mmWidth:dims[size][0]),String(custom ? mmHeight:dims[size][1]),id,device.id,String(timeout),retry ? "1":"0"]
  proc.standardError=log
+ let progress=Pipe()
+ proc.standardOutput=progress
+ progress.fileHandleForReading.readabilityHandler={handle in
+ let data=handle.availableData
+ guard !data.isEmpty else{handle.readabilityHandler=nil;return}
+ let message=String(decoding:data,as:UTF8.self).trimmingCharacters(in:.whitespacesAndNewlines)
+ DispatchQueue.main.async{if self.child===proc{self.busy=message}}
+ }
  busy="Scanning page \(replace ? index+1 : pages.count+1)…"
  child=proc
  proc.terminationHandler={ p in
+ progress.fileHandleForReading.readabilityHandler=nil
  let msg=String(decoding:log.fileHandleForReading.readDataToEndOfFile(),as:UTF8.self)
  DispatchQueue.main.async {
  self.busy="";self.child=nil
@@ -242,8 +256,7 @@ struct Screen:View {
  VStack(alignment:.leading,spacing:11){
  Group {
  HStack{profilesMenu;Button("Batch & area…"){batching=true}.sheet(isPresented:$batching){BatchSettings(s:s)}}
- Text("Flatbed  •  Canon MG3060").bold()
- Text("No document feeder. Turn sheets over manually for double-sided pages.").font(.callout).foregroundColor(.secondary).fixedSize(horizontal:false,vertical:true)
+ ScannerBar(devices:s.devices,s:s)
  HStack {
  Button("Document"){mode=0;size=0;dpi=300;format=0;ocr=true}
  Button("Text"){mode=2;size=0;dpi=300;format=0;ocr=true}

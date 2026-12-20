@@ -5,17 +5,17 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 ## Scanner and device management
 
 - [ ] 001 Discover scanners
-- [ ] 002 Select scanner
-- [ ] 003 Live connection indicator
+- [x] 002 Select scanner
+- [x] 003 Live connection indicator
 - [ ] 004 Online, offline and busy status
 - [ ] 005 Reconnect after power cycle
 - [ ] 006 Automatic busy retry
 - [ ] 007 Diagnostics and troubleshooting
 - [ ] 008 Wi-Fi and network scanners
-- [ ] 009 Remember preferred scanner
+- [x] 009 Remember preferred scanner
 - [ ] 010 Show supported capabilities
 - [ ] 011 Model and driver details
-- [ ] 012 Refresh devices
+- [x] 012 Refresh devices
 - [ ] 013 Native scanner settings window
 - [ ] 014 Other manufacturers
 - [ ] 015 Hardware scan button integration (H)
@@ -391,7 +391,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 343 Detailed status
 - [ ] 344 Live file size
 - [ ] 345 Live dimensions
-- [ ] 346 Connection troubleshooting screen
+- [x] 346 Connection troubleshooting screen
 - [ ] 347 Help
 - [ ] 348 First-run setup
 - [ ] 349 Customisable toolbar
@@ -408,8 +408,8 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 357 Resume interrupted sessions
 - [ ] 358 Retry scanner errors
 - [ ] 359 USB disconnect recovery
-- [ ] 360 Busy troubleshooting
-- [ ] 361 Timeout controls
+- [x] 360 Busy troubleshooting
+- [x] 361 Timeout controls
 - [ ] 362 Background OCR queue
 - [ ] 363 Pause and cancel OCR
 - [ ] 364 Low-memory mode

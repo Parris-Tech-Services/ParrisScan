@@ -1,6 +1,6 @@
 # ParrisScan
 
-A native Mac scanning app written in SwiftUI and Objective-C. The original version targets a Canon MG3000-series USB flatbed. It uses ImageCaptureCore, Core Image, Vision OCR and Core Graphics.
+A native Mac scanning app written in SwiftUI and Objective-C. The original version targeted a Canon MG3000-series USB flatbed. It uses ImageCaptureCore, Core Image, Vision OCR and Core Graphics.
 
 On macOS Ventura with Xcode Command Line Tools, run `./build.sh` and open `build/ParrisScan.app`. The build is locally signed and uses a separate bundle identifier from Scan to Desktop. It does not install drivers. Install the matching scanner driver before scanning. Avoid using two apps with the same scanner at once.
 
@@ -19,3 +19,5 @@ Read text runs Vision locally on the current crop or all pages. Language choices
 Batch & area lets you request a resolution and millimetre dimensions within the flatbed limits. Driver support varies. Profiles store DPI, paper preset, colour, format, OCR and quality. Custom area overrides the paper setting. The timed mode requires a fixed page count. Choose a delay long enough to safely change pages. Automatic save is off by default. Batch state tests simulate timer setup and stopping without starting the scanner.
 
 Output controls include PDFKit password protection (up to 32 printable ASCII bytes), page marks, bookmarks, splitting and after-save actions. Passwords apply to exported PDFs only. Session files, OCR text and images are not encrypted by this option. Avoid additional JPEG compression preserves the rendered pixels. The capture helper itself receives JPEG data, so this is not raw capture. Custom output width changes image dimensions. Output DPI controls physical size. Output is staged and reread before publication. A failed batch may leave earlier verified files in place.
+
+ImageCaptureCore discovery lists USB and remote devices advertised by macOS. Selection uses the device UUID with a name fallback. Only the chosen device receives a session request. Busy retry is limited to one pre-capture attempt. Physical discovery, reconnection, non-Canon models and driver progress remain to be tested on idle hardware. The synthetic suite tests selection and removal using fake records.

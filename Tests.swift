@@ -51,5 +51,6 @@ func verify() throws {
     opts.chunk=1;opts.sequence=true
     let split=try export([p,b],root,"Split",0,false,false,0.9,opts)
     precondition(split.count==2)
+    let discovery=Discovery();let previous=discovery.selection;discovery.selection="test";discovery.update([DeviceInfo(id:"test",name:"Example",transport:"USB",driver:"",capabilities:"")]);precondition(discovery.selected?.name=="Example");discovery.update([]);precondition(discovery.selected==nil);discovery.selection=previous
     print("Synthetic document tests passed")
 }
