@@ -5,10 +5,29 @@ set -euo pipefail
 umask 077
 app="$HOME/Desktop/Scan to Desktop.app"
 exe="$app/Contents/MacOS/Scan"
-id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
-[[ "$id" == "au.local.CanonDesktopScan" && -x "$exe" && -x "$app/Contents/MacOS/Capture" ]] || {
-  echo "Expected original Scan to Desktop bundle not found; no changes made." >&2; exit 1;
+expected_id="au.local.CanonDesktopScan"
+plist="$app/Contents/Info.plist"
+[[ -d "$app" && ! -L "$app" && -x "$exe" && -x "$app/Contents/MacOS/Capture" ]] || {
+  echo "Expected original Scan to Desktop bundle or executable missing; no changes made." >&2; exit 1;
 }
+[[ -f "$plist" ]] && /usr/bin/plutil -lint "$plist" >/dev/null || {
+  echo "Original Info.plist is missing or invalid; no changes made." >&2; exit 1;
+}
+restore_id=0
+if id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist" 2>/dev/null); then
+  [[ "$id" == "$expected_id" ]] || {
+    echo "Unexpected bundle identifier: $id; no changes made." >&2; exit 1;
+  }
+else
+  # Some legacy copies lack the plist key. Require the original code-signing
+  # identity, not merely the filename, before repairing a staged copy.
+  sig_id=$(/usr/bin/codesign -d --verbose=4 "$exe" 2>&1 | /usr/bin/sed -n 's/^Identifier=//p') || true
+  [[ "$sig_id" == "$expected_id" ]] || {
+    echo "Missing plist identifier and unrecognised executable signing identity: ${sig_id:-none}; no changes made." >&2; exit 1;
+  }
+  restore_id=1
+  echo "Confirmed original executable identity; restoring missing identifier in staged copy only."
+fi
 if /usr/bin/pgrep -f '/Scan to Desktop\.app/Contents/MacOS/(Scan|Capture)( |$)' >/dev/null; then
   echo "Scan to Desktop is still running. Save any open document and quit before running this repair." >&2; exit 1
 fi
@@ -62,9 +81,13 @@ for old, new in changes:
 p.write_text(s)
 PY
 ditto "$app" "$stage"
+if [[ "$restore_id" == 1 ]]; then
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string $expected_id" "$stage/Contents/Info.plist"
+fi
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$stage/Contents/Info.plist")" == "$expected_id" ]]
 xcrun swiftc -module-name Scan "$src" -o "$stage/Contents/MacOS/Scan"
 cmp "$app/Contents/MacOS/Capture" "$stage/Contents/MacOS/Capture"
-codesign --force --sign - "$stage"
+codesign --force --sign - --identifier "$expected_id" "$stage"
 codesign --verify --deep --strict "$stage"
 # Exercise the actual GUI last-window-close and Cmd-Q paths in the staged
 # bundle. The test does not use the scanner or open any saved document.
