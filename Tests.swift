@@ -57,5 +57,8 @@ func verify() throws {
     library.items[0].tags="important";library.items[1].deleted=true;library.commit()
     let restored=Library(root:root)
     precondition(restored.filtered("important",0)==[0] && restored.filtered("",4)==[1])
+    let card=try layout([p,b],as:.card,in:root)
+    let composite=try card.render()
+    precondition(composite.width==2480 && composite.height==3508)
     print("Synthetic document tests passed")
 }

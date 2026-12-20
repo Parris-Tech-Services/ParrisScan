@@ -61,14 +61,14 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 049 Auto crop
 - [x] 050 Detect multiple photos
 - [x] 051 Save detected photos separately
-- [ ] 052 Zoom in and out
-- [ ] 053 Fit to window
-- [ ] 054 Actual size
-- [ ] 055 Pan enlarged pages
+- [x] 052 Zoom in and out
+- [x] 053 Fit to window
+- [x] 054 Actual size
+- [x] 055 Pan enlarged pages
 - [ ] 056 Magnifier
 - [ ] 057 Crop handles
 - [ ] 058 Rulers
-- [ ] 059 Alignment grid
+- [x] 059 Alignment grid
 - [ ] 060 Exact crop dimensions
 - [ ] 061 Independent regions
 - [ ] 062 Remember selection
@@ -77,7 +77,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Image enhancement
 
-- [ ] 065 Automatic deskew
+- [x] 065 Automatic deskew
 - [ ] 066 Automatic rotation
 - [ ] 067 Upside-down detection
 - [x] 068 Auto brightness
@@ -99,7 +99,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 084 Dust and speckle removal
 - [ ] 085 Staple and edge mark cleanup
 - [ ] 086 Remove background colours
-- [ ] 087 Perspective correction
+- [x] 087 Perspective correction
 - [ ] 088 Book page flattening
 - [ ] 089 Spine shadow removal
 - [ ] 090 Descreen magazines
@@ -142,7 +142,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 124 Page numbering
 - [x] 125 Page range selection
 - [ ] 126 Multiple open documents
-- [ ] 127 Side-by-side comparison
+- [x] 127 Side-by-side comparison
 - [x] 128 Split book spreads
 - [ ] 129 Document tabs
 
@@ -332,20 +332,20 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Special originals
 
-- [ ] 293 ID sides on one page
-- [ ] 294 Medicare card sides on one page
-- [ ] 295 Oversize sections
+- [x] 293 ID sides on one page
+- [x] 294 Medicare card sides on one page
+- [x] 295 Oversize sections
 - [ ] 296 Automatic stitching
-- [ ] 297 A3 via A4 sections
-- [ ] 298 Long receipts in sections
+- [x] 297 A3 via A4 sections
+- [x] 298 Long receipts in sections
 - [x] 299 Book splitting
 - [ ] 300 Curvature correction
 - [x] 301 Multiple receipts
 - [x] 302 Multiple business cards
 - [x] 303 Multiple photos
 - [x] 304 Enlarge small originals
-- [ ] 305 Contact sheets
-- [ ] 306 Front and back side by side
+- [x] 305 Contact sheets
+- [x] 306 Front and back side by side
 
 ## Photography
 
@@ -358,7 +358,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 313 Gamma
 - [x] 314 Highlights and shadows
 - [x] 315 RGB channels
-- [ ] 316 Histogram
+- [x] 316 Histogram
 - [ ] 317 Levels and curves
 - [x] 318 Black and white point selection
 - [x] 319 Sharpening
@@ -376,7 +376,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 - [ ] 329 Original app icon
 - [ ] 330 Labelled toolbar
-- [ ] 331 Collapsible sidebar
+- [x] 331 Collapsible sidebar
 - [x] 332 Thumbnail navigation
 - [ ] 333 Preferences window
 - [ ] 334 Advanced settings
@@ -390,7 +390,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 342 Sounds and alerts
 - [ ] 343 Detailed status
 - [ ] 344 Live file size
-- [ ] 345 Live dimensions
+- [x] 345 Live dimensions
 - [x] 346 Connection troubleshooting screen
 - [ ] 347 Help
 - [ ] 348 First-run setup

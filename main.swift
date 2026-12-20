@@ -248,6 +248,8 @@ struct Screen:View {
  @State var showLibrary=false
  @State var optionsOpen=false
  @State var reading=false
+ @State var inspect=false
+ @State var sidebar=true
  @State var adjusting=false
  @State var deleting=false
  var full:Bool {s.target>0 && s.pages.count>=s.target}
@@ -333,7 +335,10 @@ struct Screen:View {
  }
  HStack{
  Button("Adjust…"){adjusting=true}.sheet(isPresented:$adjusting){Adjust(s:s,values:s.pages[s.index].fx)}
+ Button("Zoom"){inspect=true}.sheet(isPresented:$inspect){Inspect(page:s.pages[s.index],compare:s.chosen.first(where:{$0 != s.index}).map{s.pages[$0]})}
  Menu("Enhance"){
+ Button("Deskew edges"){s.correctGeometry(false)}
+ Button("Correct perspective"){s.correctGeometry(true)}
  Button("Auto crop"){s.detect(false)}
  Button("Separate rectangular originals"){s.detect(true)}
  Button("Detect blanks and duplicates"){s.audit(false)}
@@ -363,10 +368,10 @@ struct Screen:View {
  HStack(spacing:0){
  setup
  Divider()
- Pages(s:s)
+ if sidebar{Pages(s:s)}
  Divider()
  VStack{
- HStack{Button("History"){showLibrary=true}.sheet(isPresented:$showLibrary){LibraryView(s:s,library:s.library)};Spacer();Button("New document"){s.resetDocument()}}
+ HStack{Button{sidebar.toggle()}label:{Image(systemName:"sidebar.left")}.help("Show or hide pages");Button("History"){showLibrary=true}.sheet(isPresented:$showLibrary){LibraryView(s:s,library:s.library)};Spacer();Button("New document"){s.resetDocument()}}
  Divider()
  if s.pages.indices.contains(s.index){review}else{
  Spacer()

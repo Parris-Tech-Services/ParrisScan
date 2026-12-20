@@ -14,6 +14,14 @@ struct Pages:View {
                     if !s.pages.isEmpty {
                         operations
                         ordering
+                        Menu("Combine selected or all"){
+                            Button("ID or Medicare • front and back"){s.compose(.card)}
+                            Button("Side by side"){s.compose(.pair)}
+                            Button("A3 • left then right"){s.compose(.horizontal)}
+                            Button("A3 • top then bottom"){s.compose(.vertical)}
+                            Button("Stack receipt sections"){s.compose(.receipt)}
+                            Button("Contact sheet"){s.compose(.sheet)}
+                        }
                     }
                 }
             }
