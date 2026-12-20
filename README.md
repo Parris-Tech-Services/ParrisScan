@@ -65,3 +65,11 @@ New tab keeps a document in the same recovery workspace. Moving between tabs cle
 Use Estimate size to render an estimate locally. Pause, resume and cancellation during export take effect at page boundaries. Each export stages and verifies files before publishing any. A failure during final moves may leave already published files. Command-line jobs with multiple groups or formats commit each export independently. Recovery prunes abandoned page files only inside the working directory after reading a valid session.
 
 To resume development, use CHECKLIST.md for outstanding items. Build and run the synthetic test suite before packaging. Hardware tests require an idle scanner. The Desktop copy of Scan to Desktop is independent from this repository.
+
+## JoshOS Linux backend
+
+Launch `python3 linux/parrisscan.py` on a Linux desktop or pass `devices` for a JSON array of local and network names reported by SANE. Requires Python 3.9+, Pillow including ImageTk, Tk, pypdf, sane-utils, sane-airscan, Tesseract and language packs (default eng). On Debian use python3-pil, python3-pil.imagetk and python3-tk. If python3-pypdf is unavailable use a virtual environment with system site packages and pypdf >=5,<7. No macOS frameworks are required.
+
+Use Discover, select the device, set colour and dpi, Scan, drag to crop and Add page. Repeat before Save PDF. Choose an unused filename on a local filesystem that supports hard links. OCR processes pages locally. Input pages stay in a private temporary directory until successful save or normal exit. A crash can leave temporary files. Saved PDF permissions are owner-only. Optional history stores paths, timestamps and page counts locally under XDG_STATE_HOME/parrisscan (default ~/.local/state/parrisscan). Delete history.jsonl to clear it. No cloud upload.
+
+Test with `python3 linux/test_linux.py -v`. The Linux workflow supplies the virtual SANE test backend, Tesseract and a virtual display. Canon MG3060 Linux support still needs verification against a real device reported by the pixma or compatible SANE backend. The Mac scan tests do not verify Linux drivers.

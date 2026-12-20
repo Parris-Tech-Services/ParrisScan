@@ -1,0 +1,23 @@
+name: Linux scanner fixtures
+on:
+  push:
+    paths: ['linux/**', '.github/workflows/linux.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y sane-utils sane-airscan tesseract-ocr-eng tesseract-ocr python3-tk python3-pil.imagetk python3-venv fonts-dejavu-core xvfb xauth
+          /usr/bin/python3 -m venv --system-site-packages "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install "pypdf>=5,<7"
+          mkdir "$RUNNER_TEMP/sane"
+          echo test > "$RUNNER_TEMP/sane/dll.conf"
+          SANE_CONFIG_DIR="$RUNNER_TEMP/sane" LINUX_FIXTURES=1 xvfb-run -a "$RUNNER_TEMP/venv/bin/python" linux/test_linux.py -v
