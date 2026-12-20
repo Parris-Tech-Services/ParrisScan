@@ -38,5 +38,18 @@ func verify() throws {
     _ = try Recognition.perform(p,languages:["en-US"],automatic:true)
     let presets=try JSONDecoder().decode([Profile].self,from:JSONEncoder().encode(Profile.builtins));precondition(presets.allSatisfy{$0.valid})
     st.target=12;st.between=2;st.afterScan(150,0,0);precondition(st.timer != nil);st.stopTimer();st.target=st.pages.count;st.afterScan(150,0,0);precondition(st.timer==nil)
+    var opts=OutputOptions()
+    opts.password="synthetic";opts.title="Document";opts.number=true;opts.header="Example";opts.bookmarks=true;opts.lossless=true
+    let locked=try export([p,b],root,"Protected",0,false,false,0.9,opts)[0]
+    let check=PDFDocument(url:locked)!
+    precondition(check.isLocked && check.unlock(withPassword:opts.password) && check.pageCount==2)
+    opts.password="";opts.width=400;opts.dpi=200
+    for fmt in 4...6{
+        let files=try export([p,b],root,"Photos",fmt,false,false,0.9,opts)
+        precondition(files.count==(fmt==6 ? 1:2))
+    }
+    opts.chunk=1;opts.sequence=true
+    let split=try export([p,b],root,"Split",0,false,false,0.9,opts)
+    precondition(split.count==2)
     print("Synthetic document tests passed")
 }

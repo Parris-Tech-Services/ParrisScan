@@ -1,4 +1,5 @@
 import SwiftUI
+import PDFKit
 import Vision
 import CoreImage
 import ImageIO
@@ -9,7 +10,7 @@ let rgb = CGColorSpaceCreateDeviceRGB()
 let sizes = ["A4","A5","Letter","6 × 4 photo","Full glass","A6","B5","5 × 7 photo","ID-1","Passport","90 × 55 card"]
 let dims = [[210,297],[148,210],[216,279],[102,152],[216,297],[105,148],[176,250],[127,178],[86,54],[125,88],[90,55]]
 let modes = ["Colour","Greyscale","Black & white"]
-let formats = ["PDF","JPEG","PNG","TIFF"]
+let formats = ["PDF","JPEG","PNG","TIFF","HEIC","BMP","Multipage TIFF"]
 struct Problem: LocalizedError {
  let message:String
  var errorDescription:String? { message }
@@ -43,21 +44,29 @@ struct Page: Codable {
  return out
  }
 }
-func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, _ separate:Bool, _ quality:Double) throws -> [URL] {
+func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, _ separate:Bool, _ quality:Double,_ options:OutputOptions=OutputOptions()) throws -> [URL] {
+ guard !pages.isEmpty,formats.indices.contains(format),(0...12000).contains(options.width),(0...2400).contains(options.dpi) else{throw Problem("Check output size, dpi and page selection.")}
+ guard format==0 || options.password.isEmpty else{throw Problem("Clear the PDF password before saving unprotected images.")}
+ let dir=options.dated ? dir.appendingPathComponent(String(stamp().dropFirst(5).prefix(10))) : dir
+ if options.dated {try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)}
+
  var saved = [URL]()
- let groups = format == 0 && !separate ? [pages] : pages.map{[$0]}
+ let chunk = (format==0 && !separate || format==6) ? (options.chunk>0 ? options.chunk : pages.count) : 1
+ let groups = stride(from:0,to:pages.count,by:chunk).map{Array(pages[$0..<min($0+chunk,pages.count)])}
+ do {
  for (i,group) in groups.enumerated() {
  let base = name + (groups.count > 1 ? String(format:" - %03d",i+1) : "")
  let data = NSMutableData()
  if format == 0 {
  guard let sink = CGDataConsumer(data:data), let pdf = CGContext(consumer:sink,mediaBox:nil,nil) else {throw Problem("PDF creation failed.")}
- for p in group {
+ for (index,p) in group.enumerated() {
  try autoreleasepool {
- let im = try p.render()
- var r = CGRect(x:0,y:0,width:Double(im.width)*72/Double(p.dpi),height:Double(im.height)*72/Double(p.dpi))
+ let im = try options.scaled(p.render())
+ let dpi=options.dpi>0 ? options.dpi:p.dpi
+ var r = CGRect(x:0,y:0,width:Double(im.width)*72/Double(dpi),height:Double(im.height)*72/Double(dpi))
  pdf.beginPage(mediaBox:&r)
  let jpg = NSMutableData()
- if let enc = CGImageDestinationCreateWithData(jpg,UTType.jpeg.identifier as CFString,1,nil) {
+ if !options.lossless,let enc = CGImageDestinationCreateWithData(jpg,UTType.jpeg.identifier as CFString,1,nil) {
  CGImageDestinationAddImage(enc,im,[kCGImageDestinationLossyCompressionQuality:quality] as CFDictionary)
  if CGImageDestinationFinalize(enc),let provider=CGDataProvider(data:jpg),let compressed=CGImage(jpegDataProviderSource:provider,decode:nil,shouldInterpolate:true,intent:.defaultIntent){pdf.draw(compressed,in:r)} else {pdf.draw(im,in:r)}
  } else {pdf.draw(im,in:r)}
@@ -71,7 +80,7 @@ func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, 
  for item in req.results ?? [] {
  guard let str = item.topCandidates(1).first?.string else {continue}
  let box = VNImageRectForNormalizedRect(item.boundingBox,im.width,im.height)
- let scale = 72/Double(p.dpi)
+ let scale = 72/Double(dpi)
  let font = CTFontCreateWithName("Helvetica" as CFString,box.height*scale*0.85,nil)
  let line = CTLineCreateWithAttributedString(NSAttributedString(string:str,attributes:[.font:font]))
  let width = CTLineGetTypographicBounds(line,nil,nil,nil)
@@ -83,22 +92,29 @@ func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, 
  pdf.restoreGState()
  }
  }
+ options.mark(pdf,r,index+1)
  pdf.endPage()
  }
  }
  pdf.closePDF()
  } else {
- let p = group[0]
- guard let enc = CGImageDestinationCreateWithData(data,[UTType.pdf,.jpeg,.png,.tiff][format].identifier as CFString,1,nil) else {throw Problem("Image export failed.")}
- CGImageDestinationAddImage(enc,try p.render(),[kCGImagePropertyDPIWidth:p.dpi,kCGImagePropertyDPIHeight:p.dpi,kCGImageDestinationLossyCompressionQuality:quality] as CFDictionary)
- if !CGImageDestinationFinalize(enc){throw Problem("Image export failed.")}
+ let type:[UTType]=[.pdf,.jpeg,.png,.tiff,.heic,.bmp,.tiff]
+ guard let enc=CGImageDestinationCreateWithData(data,type[format].identifier as CFString,group.count,nil) else{throw Problem("Format unavailable on this Mac")}
+ for p in group {
+ try autoreleasepool {
+ let dpi=options.dpi>0 ? options.dpi:p.dpi
+ let props:[CFString:Any]=[kCGImagePropertyDPIWidth:dpi,kCGImagePropertyDPIHeight:dpi,kCGImageDestinationLossyCompressionQuality:quality]
+ CGImageDestinationAddImage(enc,try options.scaled(p.render()),props as CFDictionary)
  }
- var n = 1
- while true {
- let out = dir.appendingPathComponent(base+(n==1 ? "" : " (\(n))")).appendingPathExtension(["pdf","jpg","png","tiff"][format])
- do {try (data as Data).write(to:out,options:.withoutOverwriting); saved.append(out);break}
- catch CocoaError.fileWriteFileExists {n += 1}
  }
+ guard CGImageDestinationFinalize(enc),let check=CGImageSourceCreateWithData(data,nil),CGImageSourceGetCount(check)==group.count else{throw Problem("Image verification failed.")}
+ }
+ let bytes=format==0 ? try options.finalPDF(data as Data,count:group.count) : data as Data
+ saved.append(try writeOutput(bytes,dir,base,["pdf","jpg","png","tiff","heic","bmp","tiff"][format],options.sequence))
+ }
+ } catch {
+ if saved.isEmpty {throw error}
+ throw Problem("Saved \(saved.count) files before stopping. Pages retained. \(error.localizedDescription)")
  }
  return saved
 }
@@ -124,7 +140,7 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  @Published var busy = ""
  @Published var note = "Place page 1 face down on the glass."
  @Published var name = stamp() {didSet{checkpoint()}}
- @Published var folder = FileManager.default.urls(for:.desktopDirectory,in:.userDomainMask)[0]
+ @Published var folder = UserDefaults.standard.url(forKey:"lastFolder") ?? FileManager.default.urls(for:.desktopDirectory,in:.userDomainMask)[0] { didSet {if !restoring {UserDefaults.standard.set(folder,forKey:"lastFolder")}} }
  @Published var dirty = false {didSet{checkpoint()}}
  @Published var target = 1 {didSet{checkpoint()}}
  @Published var timer:Timer?
@@ -139,6 +155,8 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  @Published var mmWidth=210
  @Published var mmHeight=297
  var remaining=0
+ @Published var output=OutputOptions()
+ var share:NSSharingServicePicker?
  var child:Process?
  var window:NSWindow!
  var temp = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("ParrisScan/Current")
@@ -188,13 +206,15 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  }
  func save(_ format:Int,_ ocr:Bool,_ split:Bool,_ quality:Double,only:[Int]?=nil){
  let output=only?.map{pages[$0]} ?? pages
- let base=name.trimmingCharacters(in:.whitespacesAndNewlines)
+ let outputSettings=self.output
+ let timestamp=stamp()
+ let base=name.replacingOccurrences(of:"{date}",with:String(timestamp.dropFirst(5).prefix(10))).replacingOccurrences(of:"{time}",with:String(timestamp.suffix(8))).replacingOccurrences(of:"{pages}",with:String(output.count)).trimmingCharacters(in:.whitespacesAndNewlines)
  guard !base.isEmpty && !base.hasPrefix(".") && !base.contains("/") && !base.contains(":") else {note="Choose a valid filename.";return}
  busy=ocr && format==0 ? "Recognising text and saving…" : "Saving…"
  DispatchQueue.global(qos:.userInitiated).async { [folder] in
  do{
- let urls=try export(output,folder,base,format,ocr,split,quality)
- DispatchQueue.main.async {self.busy="";if only==nil {self.dirty=false};self.note="Saved to \(folder.lastPathComponent). Start a new document or save another copy.";NSWorkspace.shared.activateFileViewerSelecting(urls)}
+ let urls=try export(output,folder,base,format,ocr,split,quality,outputSettings)
+ DispatchQueue.main.async {self.busy="";if only==nil {self.dirty=false};self.note="Saved to \(folder.lastPathComponent). Start a new document or save another copy.";self.completed(urls)}
  }catch{DispatchQueue.main.async{self.busy="";self.note=error.localizedDescription}}
  }
  }
@@ -210,6 +230,7 @@ struct Screen:View {
  @AppStorage("profiles") var profiles=Data()
  @State var batching=false
  @State var selection=CGRect.zero
+ @State var optionsOpen=false
  @State var reading=false
  @State var adjusting=false
  @State var deleting=false
@@ -246,7 +267,7 @@ struct Screen:View {
  Divider()
  }
  Group {
- Text("Save options").font(.headline)
+ HStack{Text("Save options").font(.headline);Spacer();Button("Output…"){optionsOpen=true}.sheet(isPresented:$optionsOpen){OutputSheet(s:s)}}
  TextField("Filename",text:$s.name)
  pick("Format",$format,formats)
  if format==0{

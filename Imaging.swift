@@ -17,7 +17,7 @@ struct Adjustments: Codable {
             im = im.applyingFilter(name,parameters:params).cropped(to:extent)
         }
         if auto {
-            for filter in im.autoAdjustmentFilters(options:[.redEye:false,.crop:false,.level:false]) {
+            for filter in im.autoAdjustmentFilters(options:[.enhance:true,.redEye:false]) {
                 filter.setValue(im,forKey:kCIInputImageKey)
                 im = filter.outputImage ?? im
             }

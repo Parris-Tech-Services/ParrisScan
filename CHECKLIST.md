@@ -139,7 +139,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 121 Interleave fronts and backs
 - [x] 122 Reverse backs automatically
 - [x] 123 Insert blank pages
-- [ ] 124 Page numbering
+- [x] 124 Page numbering
 - [x] 125 Page range selection
 - [ ] 126 Multiple open documents
 - [ ] 127 Side-by-side comparison
@@ -160,7 +160,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 139 Estimated remaining time
 - [ ] 140 Scan queue
 - [ ] 141 Batch process existing documents
-- [ ] 142 Split every N pages
+- [x] 142 Split every N pages
 - [ ] 143 Blank separators
 - [ ] 144 Barcode separators
 - [ ] 145 QR separators
@@ -170,7 +170,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 149 Shortcuts integration
 - [ ] 150 AppleScript
 - [ ] 151 Scheduled processing
-- [ ] 152 Launch app after saving
+- [x] 152 Launch app after saving
 
 ## OCR
 
@@ -205,23 +205,23 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## PDF
 
-- [ ] 181 Password protection
-- [ ] 182 Encryption
+- [x] 181 Password protection
+- [x] 182 Encryption
 - [ ] 183 PDF/A
 - [x] 184 Compression presets
 - [ ] 185 File size target
 - [ ] 186 Estimated size
 - [x] 187 Email optimisation
 - [x] 188 Print optimisation
-- [ ] 189 Edit metadata
-- [ ] 190 Title, author and keywords
-- [ ] 191 Bookmarks
+- [x] 189 Edit metadata
+- [x] 190 Title, author and keywords
+- [x] 191 Bookmarks
 - [ ] 192 Automatic contents
-- [ ] 193 Headers and footers
-- [ ] 194 Page numbers
-- [ ] 195 Watermarks
-- [ ] 196 Timestamps
-- [ ] 197 Custom stamps
+- [x] 193 Headers and footers
+- [x] 194 Page numbers
+- [x] 195 Watermarks
+- [x] 196 Timestamps
+- [x] 197 Custom stamps
 - [ ] 198 Highlight
 - [ ] 199 Annotations
 - [ ] 200 Freehand drawing
@@ -232,7 +232,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 205 Strip metadata
 - [ ] 206 Certificate signing
 - [ ] 207 Permission controls
-- [ ] 208 Open in Preview after save
+- [x] 208 Open in Preview after save
 - [ ] 209 Direct printing
 
 ## Export
@@ -242,19 +242,19 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 212 RTF
 - [ ] 213 XLSX
 - [x] 214 CSV
-- [ ] 215 HEIC
+- [x] 215 HEIC
 - [ ] 216 WebP
-- [ ] 217 BMP
-- [ ] 218 Multipage TIFF
+- [x] 217 BMP
+- [x] 218 Multipage TIFF
 - [ ] 219 PDF/A
 - [x] 220 HTML
 - [x] 221 Markdown
 - [ ] 222 EPUB
 - [ ] 223 Raw scanner data (H)
 - [ ] 224 Multiple formats at once
-- [ ] 225 Output dimensions
-- [ ] 226 Change output DPI
-- [ ] 227 Lossless PDF compression
+- [x] 225 Output dimensions
+- [x] 226 Change output DPI
+- [x] 227 Lossless PDF compression
 - [ ] 228 Save original and enhanced copies
 - [x] 229 Copy image to clipboard
 
@@ -263,7 +263,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 230 Email
 - [ ] 231 Photocopy mode
 - [x] 232 Scan to clipboard
-- [ ] 233 macOS Share menu
+- [x] 233 macOS Share menu
 - [ ] 234 AirDrop
 - [ ] 235 Google Drive integration
 - [ ] 236 OneDrive integration
@@ -272,16 +272,16 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 239 Network folder shortcuts
 - [ ] 240 NAS profiles
 - [ ] 241 Multiple destinations
-- [ ] 242 Remember destination across launches
+- [x] 242 Remember destination across launches
 - [ ] 243 Favourite folders
 - [ ] 244 Recent folders
-- [ ] 245 Custom filename templates
-- [ ] 246 Automatic sequence numbers
-- [ ] 247 Date folders
+- [x] 245 Custom filename templates
+- [x] 246 Automatic sequence numbers
+- [x] 247 Date folders
 - [x] 248 Document-based filenames
 - [x] 249 OCR-based naming
-- [ ] 250 Save and open
-- [ ] 251 After-save preferences
+- [x] 250 Save and open
+- [x] 251 After-save preferences
 - [ ] 252 Send to installed apps
 
 ## Library
@@ -343,7 +343,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 301 Multiple receipts
 - [x] 302 Multiple business cards
 - [x] 303 Multiple photos
-- [ ] 304 Enlarge small originals
+- [x] 304 Enlarge small originals
 - [ ] 305 Contact sheets
 - [ ] 306 Front and back side by side
 
@@ -416,7 +416,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 365 Concurrency limits
 - [ ] 366 Free space check
 - [ ] 367 Abandoned temporary file cleanup
-- [ ] 368 Verify saves before original cleanup
+- [x] 368 Verify saves before original cleanup
 - [ ] 369 Protect partial batches
 - [ ] 370 Actionable errors
 - [ ] 371 Diagnostic logs
