@@ -79,6 +79,12 @@ func verify() throws {
     let dest=root.appendingPathComponent("appended.pdf")
     try appended(pdf,pages:[p],to:dest,root:root)
     precondition(PDFDocument(url:dest)?.pageCount==3)
+    let cancel=WorkControl();cancel.pause();cancel.cancel()
+    do{_ = try export([p,b],root,"Cancelled",2,false,false,1,OutputOptions(),cancel);preconditionFailure("Unexpected publication")}catch is Problem{}
+    let broken=Page(url:root.appendingPathComponent("absent.png"),dpi:150,mode:0)
+    do{_ = try export([p,broken],root,"Incomplete",2,false,false,1);preconditionFailure("Export should fail")}catch is Problem{}
+    let remaining=try FileManager.default.contentsOfDirectory(atPath:root.path)
+    precondition(!remaining.contains{$0.hasPrefix("Cancelled") || $0.hasPrefix("Incomplete") || $0.hasPrefix(".ParrisScan-")})
     let host=NSHostingView(rootView:Screen(s:st))
     host.frame=NSRect(x:0,y:0,width:1140,height:740)
     host.layoutSubtreeIfNeeded()

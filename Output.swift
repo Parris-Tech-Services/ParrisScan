@@ -65,21 +65,6 @@ struct OutputOptions {
     }
 }
 
-func writeOutput(_ bytes:Data, _ folder:URL, _ base:String, _ ext:String, _ sequence:Bool)throws->URL{
-    guard !base.hasPrefix("."),!base.contains("/"),!base.isEmpty else{throw Problem("Invalid output name")}
-    let stage=folder.appendingPathComponent(".parrisscan-"+UUID().uuidString)
-    defer{try? FileManager.default.removeItem(at:stage)}
-    try bytes.write(to:stage,options:.withoutOverwriting)
-    guard try Data(contentsOf:stage,options:.mappedIfSafe)==bytes else{throw Problem("Saved data could not be verified.")}
-    for n in 1...99999 {
-        let suffix=sequence ? String(format:"-%04d",n) : (n==1 ? "" : " (\(n))")
-        let url=folder.appendingPathComponent(base+suffix).appendingPathExtension(ext)
-        do{try FileManager.default.moveItem(at:stage,to:url);return url}
-        catch CocoaError.fileWriteFileExists {continue}
-    }
-    throw Problem("Choose a new file name.")
-}
-
 struct OutputSheet:View{
     @ObservedObject var s:Studio
     @Environment(\.dismiss) var dismiss

@@ -44,23 +44,25 @@ struct Page: Codable {
  return out
  }
 }
-func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, _ separate:Bool, _ quality:Double,_ options:OutputOptions=OutputOptions()) throws -> [URL] {
+func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, _ separate:Bool, _ quality:Double,_ options:OutputOptions=OutputOptions(),_ control:WorkControl?=nil) throws -> [URL] {
  guard !pages.isEmpty,formats.indices.contains(format),(0...12000).contains(options.width),(0...2400).contains(options.dpi) else{throw Problem("Check output size, dpi and page selection.")}
  guard format==0 || options.password.isEmpty else{throw Problem("Clear the PDF password before saving unprotected images.")}
  let dir=options.dated ? dir.appendingPathComponent(String(stamp().dropFirst(5).prefix(10))) : dir
  if options.dated {try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)}
 
- var saved = [URL]()
+ var staged=try StagedFiles(dir)
+ defer{staged.clean()}
  let chunk = (format==0 && !separate || format==6) ? (options.chunk>0 ? options.chunk : pages.count) : 1
  let groups = stride(from:0,to:pages.count,by:chunk).map{Array(pages[$0..<min($0+chunk,pages.count)])}
- do {
  for (i,group) in groups.enumerated() {
+ try control?.check()
  let base = name + (groups.count > 1 ? String(format:" - %03d",i+1) : "")
  let data = NSMutableData()
  if format == 0 {
  guard let sink = CGDataConsumer(data:data), let pdf = CGContext(consumer:sink,mediaBox:nil,nil) else {throw Problem("PDF creation failed.")}
  for (index,p) in group.enumerated() {
  try autoreleasepool {
+ try control?.check()
  let im = try options.scaled(p.render())
  let dpi=options.dpi>0 ? options.dpi:p.dpi
  var r = CGRect(x:0,y:0,width:Double(im.width)*72/Double(dpi),height:Double(im.height)*72/Double(dpi))
@@ -102,6 +104,7 @@ func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, 
  guard let enc=CGImageDestinationCreateWithData(data,type[format].identifier as CFString,group.count,nil) else{throw Problem("Format unavailable on this Mac")}
  for p in group {
  try autoreleasepool {
+ try control?.check()
  let dpi=options.dpi>0 ? options.dpi:p.dpi
  let props:[CFString:Any]=[kCGImagePropertyDPIWidth:dpi,kCGImagePropertyDPIHeight:dpi,kCGImageDestinationLossyCompressionQuality:quality]
  CGImageDestinationAddImage(enc,try options.scaled(p.render()),props as CFDictionary)
@@ -110,13 +113,10 @@ func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, 
  guard CGImageDestinationFinalize(enc),let check=CGImageSourceCreateWithData(data,nil),CGImageSourceGetCount(check)==group.count else{throw Problem("Image verification failed.")}
  }
  let bytes=format==0 ? try options.finalPDF(data as Data,count:group.count) : data as Data
- saved.append(try writeOutput(bytes,dir,base,["pdf","jpg","png","tiff","heic","bmp","tiff"][format],options.sequence))
+ try staged.add(bytes,base,["pdf","jpg","png","tiff","heic","bmp","tiff"][format],options.sequence)
  }
- } catch {
- if saved.isEmpty {throw error}
- throw Problem("Saved \(saved.count) files before stopping. Pages retained. \(error.localizedDescription)")
- }
- return saved
+ try control?.check()
+ return try staged.publish()
 }
 func stamp() -> String {
  let f = DateFormatter();f.dateFormat="yyyy-MM-dd HH.mm.ss";return "Scan "+f.string(from:Date())
@@ -156,6 +156,7 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  @Published var mmWidth=210
  @Published var mmHeight=297
  var remaining=0
+ @Published var work:WorkControl?
  @Published var output=OutputOptions()
  let library=Library()
  var share:NSSharingServicePicker?
@@ -235,15 +236,17 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  func save(_ format:Int,_ ocr:Bool,_ split:Bool,_ quality:Double,only:[Int]?=nil){
  let output=only?.map{pages[$0]} ?? pages
  let outputSettings=self.output
+ guard busy.isEmpty else{return}
  let timestamp=stamp()
  let base=name.replacingOccurrences(of:"{date}",with:String(timestamp.dropFirst(5).prefix(10))).replacingOccurrences(of:"{time}",with:String(timestamp.suffix(8))).replacingOccurrences(of:"{pages}",with:String(output.count)).trimmingCharacters(in:.whitespacesAndNewlines)
  guard !base.isEmpty && !base.hasPrefix(".") && !base.contains("/") && !base.contains(":") else {note="Choose a valid filename.";return}
+ let control=WorkControl();work=control
  busy=ocr && format==0 ? "Recognising text and saving…" : "Saving…"
  DispatchQueue.global(qos:.userInitiated).async { [folder] in
  do{
- let urls=try export(output,folder,base,format,ocr,split,quality,outputSettings)
- DispatchQueue.main.async {self.busy="";if only==nil {self.dirty=false};self.note="Saved to \(folder.lastPathComponent). Start a new document or save another copy.";self.completed(urls)}
- }catch{DispatchQueue.main.async{self.busy="";self.note=error.localizedDescription}}
+ let urls=try export(output,folder,base,format,ocr,split,quality,outputSettings,control)
+ DispatchQueue.main.async {self.busy="";self.work=nil;if only==nil {self.dirty=false};self.note="Saved to \(folder.lastPathComponent). Start a new document or save another copy.";self.completed(urls)}
+ }catch{DispatchQueue.main.async{self.busy="";self.work=nil;self.note=error.localizedDescription}}
  }
  }
 }
@@ -303,7 +306,7 @@ struct Screen:View {
  Divider()
  }
  Group {
- HStack{Text("Save options").font(.headline);Spacer();Button("Output…"){optionsOpen=true}.sheet(isPresented:$optionsOpen){OutputSheet(s:s)}}
+ HStack{Button("Estimate size"){s.estimate()}.disabled(s.pages.isEmpty);Spacer();Button("Output…"){optionsOpen=true}.sheet(isPresented:$optionsOpen){OutputSheet(s:s)}}
  TextField("Filename",text:$s.name)
  pick("Format",$format,formats)
  if format==0{
@@ -414,7 +417,7 @@ struct Screen:View {
  }
  Divider()
  HStack{
- if !s.busy.isEmpty{ProgressView().controlSize(.small);Text(s.busy);Spacer();if s.timer != nil {Button(s.paused ? "Resume":"Pause"){s.paused.toggle()};Button("Stop"){s.stopTimer()}};if s.child != nil{Button("Cancel scan"){s.child?.terminate()}}}
+ if !s.busy.isEmpty{ProgressView().controlSize(.small);Text(s.busy);Spacer();if let job=s.work{WorkButtons(job:job)};if s.timer != nil {Button(s.paused ? "Resume":"Pause"){s.paused.toggle()};Button("Stop"){s.stopTimer()}};if s.child != nil{Button("Cancel scan"){s.child?.terminate()}}}
  else{Text(s.note).lineLimit(2);Spacer();Text("\(s.pages.count) / "+(s.target==0 ? "∞" : "\(s.target)")).monospacedDigit()}
  }.padding(.horizontal,18).frame(height:46)
  }.frame(minWidth:1090,minHeight:640)

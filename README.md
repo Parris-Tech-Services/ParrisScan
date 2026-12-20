@@ -48,7 +48,7 @@ Omit split to keep every page. Blank, barcode and QR separators are discarded fr
 
 ## Intel Mac development build
 
-[Download the 0.2 Intel Mac build](Downloads/ParrisScan-x86_64.zip). Locally signed and unnotarized. macOS may require building from source. Leave any running scan to finish and save before opening this build. Use `./package.sh` after building to verify an extracted copy against synthetic fixtures. The current checklist records implemented code with mixed test coverage. A check is not a certification of real-device or UI behaviour. See the hardware test below.
+[Download the 0.3 Intel Mac build](Downloads/ParrisScan-x86_64.zip). Locally signed and unnotarized. macOS may require building from source. Leave any running scan to finish and save before opening this build. Use `./package.sh` after building to verify an extracted copy against synthetic fixtures. The current checklist records implemented code with mixed test coverage. A check is not a certification of real-device or UI behaviour. See the hardware test below.
 
 Preview requests 100 dpi. Select regions, then click Scan final with the original still in place. The scanner acquires the chosen paper area, then applies normalised crops in software. Uncropped images are retained in the local working session. Region mode bypasses timed repeats. The USB MG3060 passed proof testing.
 
@@ -59,3 +59,9 @@ Enhance → Mark up provides freehand marks, drawn signatures, text, highlightin
 Only when the scanner is idle, run `build/ParrisScan.app/Contents/MacOS/Scan --hardware-test MG3000`. This makes three physical scans on the first matching model and removes the temporary test directory after normal completion. The USB MG3060 returned a 827 × 1169 A4 preview, a 1324 × 1872 crop at 200 dpi and 1748 × 2480 A5 at 300 dpi. The two final images exported as a two-page PDF. Driver progress reported percentages. No test scan is in this repository.
 
 New tab keeps a document in the same recovery workspace. Moving between tabs clears page undo history and resets output overrides, including passwords. Split before selected pages creates new tabs. Append to PDF always writes a new unprotected copy and refuses encrypted sources. Save individual tabs before quitting.
+
+## 0.3 checkpoint
+
+Use Estimate size to render an estimate locally. Pause, resume and cancellation during export take effect at page boundaries. Each export stages and verifies files before publishing any. A failure during final moves may leave already published files. Command-line jobs with multiple groups or formats commit each export independently. Recovery prunes abandoned page files only inside the working directory after reading a valid session.
+
+To resume development, use CHECKLIST.md for outstanding items. Build and run the synthetic test suite before packaging. Hardware tests require an idle scanner. The Desktop copy of Scan to Desktop is independent from this repository.

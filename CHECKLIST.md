@@ -210,7 +210,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 183 PDF/A
 - [x] 184 Compression presets
 - [ ] 185 File size target
-- [ ] 186 Estimated size
+- [x] 186 Estimated size
 - [x] 187 Email optimisation
 - [x] 188 Print optimisation
 - [x] 189 Edit metadata
@@ -417,7 +417,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 366 Free space check
 - [ ] 367 Abandoned temporary file cleanup
 - [x] 368 Verify saves before original cleanup
-- [ ] 369 Protect partial batches
+- [x] 369 Protect partial batches
 - [ ] 370 Actionable errors
 - [ ] 371 Diagnostic logs
 - [x] 372 Version information

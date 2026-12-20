@@ -32,7 +32,7 @@ struct Session: Codable {
 extension Studio {
     var snapshot: Session { Session(pages: pages, index: index, name: name, target: target, folder: folder) }
     func checkpoint(){
-        guard !restoring, dirty || !tabs.isEmpty else {return}
+        guard !restoring, dirty || !tabs.isEmpty || !pages.isEmpty else {return}
         do {try snapshot.persist(in: temp,others:tabs)}
         catch {note = "Recovery save failed: \(error.localizedDescription)"}
     }
@@ -50,6 +50,7 @@ extension Studio {
             folder = state.folder
             dirty = true
             restoring = false
+            prune()
             note = "Recovered \(pages.count) pages. Review before continuing."
         } catch {
             note = error.localizedDescription
