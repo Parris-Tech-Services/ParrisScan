@@ -36,5 +36,7 @@ func verify() throws {
         precondition(!bytes.isEmpty)
     }
     _ = try Recognition.perform(p,languages:["en-US"],automatic:true)
+    let presets=try JSONDecoder().decode([Profile].self,from:JSONEncoder().encode(Profile.builtins));precondition(presets.allSatisfy{$0.valid})
+    st.target=12;st.between=2;st.afterScan(150,0,0);precondition(st.timer != nil);st.stopTimer();st.target=st.pages.count;st.afterScan(150,0,0);precondition(st.timer==nil)
     print("Synthetic document tests passed")
 }

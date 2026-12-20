@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 
 let context = CIContext(options:[.cacheIntermediates:false])
 let rgb = CGColorSpaceCreateDeviceRGB()
-let sizes = ["A4","A5","Letter","6 × 4 photo","Full glass"]
-let dims = [[210,297],[148,210],[216,279],[102,152],[216,297]]
+let sizes = ["A4","A5","Letter","6 × 4 photo","Full glass","A6","B5","5 × 7 photo","ID-1","Passport","90 × 55 card"]
+let dims = [[210,297],[148,210],[216,279],[102,152],[216,297],[105,148],[176,250],[127,178],[86,54],[125,88],[90,55]]
 let modes = ["Colour","Greyscale","Black & white"]
 let formats = ["PDF","JPEG","PNG","TIFF"]
 struct Problem: LocalizedError {
@@ -127,6 +127,18 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  @Published var folder = FileManager.default.urls(for:.desktopDirectory,in:.userDomainMask)[0]
  @Published var dirty = false {didSet{checkpoint()}}
  @Published var target = 1 {didSet{checkpoint()}}
+ @Published var timer:Timer?
+ @Published var paused=false
+ @Published var split=false
+ @Published var custom=false
+ @Published var landscape=false
+ @Published var between=0
+ @Published var delay=10
+ @Published var autoSave=false
+ @Published var sound=false
+ @Published var mmWidth=210
+ @Published var mmHeight=297
+ var remaining=0
  var child:Process?
  var window:NSWindow!
  var temp = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("ParrisScan/Current")
@@ -151,9 +163,10 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  }
  func scan(_ dpi:Int,_ size:Int,_ mode:Int,_ replace:Bool=false){
  guard busy.isEmpty else{return}
+ if let space=try? temp.deletingLastPathComponent().resourceValues(forKeys:[.volumeAvailableCapacityKey]).volumeAvailableCapacity,space<200_000_000 {note="Free at least 200 MB before scanning.";return}
  let proc=Process(), id=UUID().uuidString, log=Pipe()
  proc.executableURL=Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("Capture")
- proc.arguments=[temp.path,String(dpi),String(dims[size][0]),String(dims[size][1]),id]
+ proc.arguments=[temp.path,String(dpi),String(custom ? mmWidth:dims[size][0]),String(custom ? mmHeight:dims[size][1]),id]
  proc.standardError=log
  busy="Scanning page \(replace ? index+1 : pages.count+1)…"
  child=proc
@@ -163,10 +176,12 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  self.busy="";self.child=nil
  guard p.terminationReason == .exit else {self.note="Scan cancelled.";return}
  guard p.terminationStatus==0,let url=(try? FileManager.default.contentsOfDirectory(at:self.temp,includingPropertiesForKeys:nil))?.first(where:{$0.deletingPathExtension().lastPathComponent==id}) else { self.note=msg.contains("4294967249") ? "Scanner busy. Close other scan apps or restart the Canon." : String(msg.split(separator:"\n").last ?? "Scan failed. Check the USB connection.");return }
- let page=Page(url:url,dpi:dpi,mode:mode)
+ var page=Page(url:url,dpi:dpi,mode:mode)
+ if self.landscape {page.turns=1}
  if replace { self.pages[self.index]=page } else {self.pages.append(page); self.index=self.pages.count-1}
  self.dirty=true
  self.note=self.target>0 && self.pages.count>=self.target ? "All pages scanned. Review and save." : "Change the sheet and scan page \(self.pages.count+1), or save now."
+ if !replace {self.afterScan(dpi,size,mode)}
  }
  }
  do{try FileManager.default.createDirectory(at:temp,withIntermediateDirectories:true,attributes:[.posixPermissions:448]);try proc.run()}catch{busy="";child=nil;note=error.localizedDescription}
@@ -192,7 +207,8 @@ struct Screen:View {
  @AppStorage("format") var format=0
  @AppStorage("ocr") var ocr=true
  @AppStorage("quality") var quality=0.88
- @State var split=false
+ @AppStorage("profiles") var profiles=Data()
+ @State var batching=false
  @State var selection=CGRect.zero
  @State var reading=false
  @State var adjusting=false
@@ -204,7 +220,7 @@ struct Screen:View {
  var setup:some View {
  VStack(alignment:.leading,spacing:11){
  Group {
- Text("Scan settings").font(.title2.bold())
+ HStack{profilesMenu;Button("Batch & area…"){batching=true}.sheet(isPresented:$batching){BatchSettings(s:s)}}
  Text("Flatbed  •  Canon MG3060").bold()
  Text("No document feeder. Turn sheets over manually for double-sided pages.").font(.callout).foregroundColor(.secondary).fixedSize(horizontal:false,vertical:true)
  HStack {
@@ -213,18 +229,18 @@ struct Screen:View {
  Button("Photo"){mode=0;size=3;dpi=600;format=1}
  }
  pick("Scan as",$mode,modes)
- pick("Paper",$size,sizes)
- Picker("Resolution",selection:$dpi){ForEach([150,200,300,400,600],id:\.self){Text("\($0) dpi").tag($0)}}
+ pick("Paper",$size,sizes).disabled(s.custom)
+ Picker("Resolution",selection:$dpi){ForEach(Set([150,200,300,400,600,dpi]).sorted(),id:\.self){Text("\($0) dpi").tag($0)}}
  HStack{
  Text("Pages")
  Spacer()
  if s.target>0 {
- TextField("",value:$s.target,formatter:NumberFormatter()).frame(width:48)
+ TextField("",value:Binding(get:{s.target},set:{s.target=min(999,max(1,$0))}),formatter:NumberFormatter()).frame(width:48)
  Stepper("",value:$s.target,in:1...999).labelsHidden()
  }
  Toggle("Until done",isOn:Binding(get:{s.target==0},set:{s.target=$0 ? 0:max(1,s.pages.count)}))
  }
- Button{ s.scan(dpi,size,mode) } label:{
+ Button{ if full{s.target=s.pages.count+1};s.scan(dpi,size,mode) } label:{
  Label(full ? "Add another page" : "Scan page \(s.pages.count+1)",systemImage:"scanner").frame(maxWidth:.infinity)
  }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut("r",modifiers:.command)
  Divider()
@@ -235,7 +251,7 @@ struct Screen:View {
  pick("Format",$format,formats)
  if format==0{
  Toggle("Searchable PDF (on-device OCR)",isOn:$ocr)
- Toggle("Separate PDF for each page",isOn:$split)
+ Toggle("Separate PDF for each page",isOn:$s.split)
  }else{Text("One image per page").foregroundColor(.secondary)}
  if format<2{HStack{Text("Quality");Slider(value:$quality,in:0.5...1);Text("\(Int(quality*100))%")}}
  HStack{Text(s.folder.lastPathComponent).lineLimit(1);Spacer();Button("Choose folder…"){
@@ -243,7 +259,7 @@ struct Screen:View {
  if p.runModal() == .OK,let url=p.url{s.folder=url}
  }}
  Spacer(minLength:0)
- Button{ s.save(format,ocr,split,quality) }label:{Label("Save \(s.pages.count) page"+(s.pages.count==1 ? "" : "s"),systemImage:"square.and.arrow.down").frame(maxWidth:.infinity)}
+ Button{ s.save(format,ocr,s.split,quality) }label:{Label("Save \(s.pages.count) page"+(s.pages.count==1 ? "" : "s"),systemImage:"square.and.arrow.down").frame(maxWidth:.infinity)}
  .controlSize(.large).disabled(s.pages.isEmpty).keyboardShortcut("s")
  }
  }.padding(18).frame(width:327)
@@ -330,7 +346,7 @@ struct Screen:View {
  }.disabled(!s.busy.isEmpty)
  Divider()
  HStack{
- if !s.busy.isEmpty{ProgressView().controlSize(.small);Text(s.busy);Spacer();if s.child != nil{Button("Cancel scan"){s.child?.terminate()}}}
+ if !s.busy.isEmpty{ProgressView().controlSize(.small);Text(s.busy);Spacer();if s.timer != nil {Button(s.paused ? "Resume":"Pause"){s.paused.toggle()};Button("Stop"){s.stopTimer()}};if s.child != nil{Button("Cancel scan"){s.child?.terminate()}}}
  else{Text(s.note).lineLimit(2);Spacer();Text("\(s.pages.count) / "+(s.target==0 ? "∞" : "\(s.target)")).monospacedDigit()}
  }.padding(.horizontal,18).frame(height:46)
  }.frame(minWidth:1090,minHeight:640)

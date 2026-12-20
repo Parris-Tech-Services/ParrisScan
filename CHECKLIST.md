@@ -29,27 +29,27 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 020 Detect document type
 - [x] 021 Detect colour
 - [ ] 022 Detect paper size
-- [ ] 023 Custom named scan profiles
-- [ ] 024 Remember per-profile settings
-- [ ] 025 Receipt mode
-- [ ] 026 ID card mode
+- [x] 023 Custom named scan profiles
+- [x] 024 Remember per-profile settings
+- [x] 025 Receipt mode
+- [x] 026 ID card mode
 - [x] 027 Manual duplex mode
 - [x] 028 Book mode
-- [ ] 029 Invoice mode
-- [ ] 030 Passport mode
-- [ ] 031 Business card mode
-- [ ] 032 Handwritten notes mode
+- [x] 029 Invoice mode
+- [x] 030 Passport mode
+- [x] 031 Business card mode
+- [x] 032 Handwritten notes mode
 - [ ] 033 Newspaper and magazine mode
 - [ ] 034 Old photo restoration mode
-- [ ] 035 High compression mode
+- [x] 035 High compression mode
 - [ ] 036 Archival quality mode
-- [ ] 037 Quick low-resolution mode
-- [ ] 038 Custom DPI
-- [ ] 039 Custom paper dimensions
-- [ ] 040 More paper and photo sizes
-- [ ] 041 Portrait and landscape
+- [x] 037 Quick low-resolution mode
+- [x] 038 Custom DPI
+- [x] 039 Custom paper dimensions
+- [x] 040 More paper and photo sizes
+- [x] 041 Portrait and landscape
 - [ ] 042 One-click favourites
-- [ ] 043 Import and export profiles
+- [x] 043 Import and export profiles
 - [ ] 044 High bit depth capture (H)
 
 ## Preview and scan area
@@ -148,14 +148,14 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Batch scanning
 
-- [ ] 130 Change sheet popup
-- [ ] 131 Audible completion
-- [ ] 132 Automatic countdown
-- [ ] 133 Adjustable delay
-- [ ] 134 Hands-free repeat scans
-- [ ] 135 Stop at requested count
-- [ ] 136 Save automatically at completion
-- [ ] 137 Pause and resume batch
+- [x] 130 Change sheet popup
+- [x] 131 Audible completion
+- [x] 132 Automatic countdown
+- [x] 133 Adjustable delay
+- [x] 134 Hands-free repeat scans
+- [x] 135 Stop at requested count
+- [x] 136 Save automatically at completion
+- [x] 137 Pause and resume batch
 - [ ] 138 Hardware progress percentage (H)
 - [ ] 139 Estimated remaining time
 - [ ] 140 Scan queue
@@ -208,11 +208,11 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 181 Password protection
 - [ ] 182 Encryption
 - [ ] 183 PDF/A
-- [ ] 184 Compression presets
+- [x] 184 Compression presets
 - [ ] 185 File size target
 - [ ] 186 Estimated size
-- [ ] 187 Email optimisation
-- [ ] 188 Print optimisation
+- [x] 187 Email optimisation
+- [x] 188 Print optimisation
 - [ ] 189 Edit metadata
 - [ ] 190 Title, author and keywords
 - [ ] 191 Bookmarks
@@ -387,7 +387,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 339 Drop file import
 - [ ] 340 Quick Look
 - [ ] 341 Completion notifications
-- [ ] 342 Sounds and alerts
+- [x] 342 Sounds and alerts
 - [ ] 343 Detailed status
 - [ ] 344 Live file size
 - [ ] 345 Live dimensions
