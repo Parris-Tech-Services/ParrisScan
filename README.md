@@ -49,3 +49,7 @@ Omit split to keep every page. Blank, barcode and QR separators are discarded fr
 ## Intel Mac development build
 
 [Download the 0.2 Intel Mac build](Downloads/ParrisScan-x86_64.zip). Locally signed and unnotarized. macOS may require building from source. Leave any running scan to finish and save before opening this build. Use `./package.sh` after building to verify an extracted copy against synthetic fixtures. The current checklist records implemented code with mixed test coverage. A check is not a certification of real-device or UI behaviour. End-to-end hardware testing is pending.
+
+Preview requests 100 dpi. Select regions, then click Scan final with the original still in place. The scanner acquires the chosen paper area, then applies normalised crops in software. Uncropped images are retained in the local working session. Region mode bypasses timed repeats. Hardware proof testing is pending.
+
+Enhance → Mark up provides freehand marks, drawn signatures, text, highlighting and opaque masks. Apply renders a flattened copy. Original files and undo snapshots still exist. These are visual editing tools, not a certified redaction tool or digital signing workflow.

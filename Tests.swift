@@ -64,6 +64,12 @@ func verify() throws {
     let job=Job(sources:[p.url.path,blank.url.path,b.url.path],output:root.path,name:"Programmatic",formats:["pdf","jpeg"],ocr:false,split:"blank",originals:true)
     let files=try job.execute()
     precondition(files.count==6)
+    let region=Region(CGRect(x:0.25,y:0.1,width:0.5,height:0.5))
+    let part=try region.apply(p).render()
+    precondition(part.width==400 && part.height==300)
+    let marks=Mark.Tool.allCases.map{Mark(tool:$0,points:[CGPoint(x:0.25,y:0.25),CGPoint(x:0.5,y:0.5)],text:"Proof",width:2)}
+    let markedImage=try marked(p.render(),marks)
+    precondition(markedImage.width==800)
     let host=NSHostingView(rootView:Screen(s:st))
     host.frame=NSRect(x:0,y:0,width:1140,height:740)
     host.layoutSubtreeIfNeeded()

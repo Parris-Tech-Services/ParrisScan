@@ -56,7 +56,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 - [ ] 045 Preview before final scan
 - [ ] 046 Fast low-resolution preview
-- [ ] 047 Pre-scan area selection
+- [x] 047 Pre-scan area selection
 - [x] 048 Document edge detection
 - [x] 049 Auto crop
 - [x] 050 Detect multiple photos
@@ -66,12 +66,12 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 054 Actual size
 - [x] 055 Pan enlarged pages
 - [ ] 056 Magnifier
-- [ ] 057 Crop handles
+- [x] 057 Crop handles
 - [ ] 058 Rulers
 - [x] 059 Alignment grid
-- [ ] 060 Exact crop dimensions
-- [ ] 061 Independent regions
-- [ ] 062 Remember selection
+- [x] 060 Exact crop dimensions
+- [x] 061 Independent regions
+- [x] 062 Remember selection
 - [x] 063 Before and after preview
 - [ ] 064 Full screen preview
 
@@ -222,11 +222,11 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 195 Watermarks
 - [x] 196 Timestamps
 - [x] 197 Custom stamps
-- [ ] 198 Highlight
-- [ ] 199 Annotations
-- [ ] 200 Freehand drawing
-- [ ] 201 Text boxes
-- [ ] 202 Signatures
+- [x] 198 Highlight
+- [x] 199 Annotations
+- [x] 200 Freehand drawing
+- [x] 201 Text boxes
+- [x] 202 Signatures
 - [ ] 203 Fill forms
 - [ ] 204 Permanent redaction
 - [ ] 205 Strip metadata
@@ -384,7 +384,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 336 Shortcut customisation
 - [ ] 337 Additional shortcuts
 - [x] 338 Context menus
-- [ ] 339 Drop file import
+- [x] 339 Drop file import
 - [ ] 340 Quick Look
 - [ ] 341 Completion notifications
 - [x] 342 Sounds and alerts
@@ -414,7 +414,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 363 Pause and cancel OCR
 - [ ] 364 Low-memory mode
 - [ ] 365 Concurrency limits
-- [ ] 366 Free space check
+- [x] 366 Free space check
 - [ ] 367 Abandoned temporary file cleanup
 - [x] 368 Verify saves before original cleanup
 - [ ] 369 Protect partial batches

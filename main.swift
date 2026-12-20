@@ -161,6 +161,9 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  let devices=Discovery()
  @Published var timeout=180
  @Published var retry=true
+ @Published var proofPage:Page?
+ var pendingRegions=[Region]()
+ var finalDPI=300, finalSize=0, finalMode=0
  var child:Process?
  var window:NSWindow!
  var temp = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("ParrisScan/Current")
@@ -184,9 +187,11 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  let a=NSAlert();a.messageText="Discard unsaved scans?";a.addButton(withTitle:"Keep editing");a.addButton(withTitle:"Discard")
  return a.runModal() == .alertSecondButtonReturn
  }
- func scan(_ dpi:Int,_ size:Int,_ mode:Int,_ replace:Bool=false){
+ func scan(_ dpi:Int,_ size:Int,_ mode:Int,_ replace:Bool=false,proof:Bool=false){
+ let regions=pendingRegions
+ pendingRegions=[]
  guard busy.isEmpty else{return}
- if let space=try? temp.deletingLastPathComponent().resourceValues(forKeys:[.volumeAvailableCapacityKey]).volumeAvailableCapacity,space<200_000_000 {note="Free at least 200 MB before scanning.";return}
+ if let space=try? FileManager.default.homeDirectoryForCurrentUser.resourceValues(forKeys:[.volumeAvailableCapacityKey]).volumeAvailableCapacity,space<200_000_000 {note="Free at least 200 MB before scanning.";return}
  guard let device=devices.selected else{note="Select an available scanner. Open scanner details for troubleshooting.";return}
  let proc=Process(), id=UUID().uuidString, log=Pipe()
  proc.executableURL=Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("Capture")
@@ -210,6 +215,13 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  guard p.terminationReason == .exit else {self.note="Scan cancelled.";return}
  guard p.terminationStatus==0,let url=(try? FileManager.default.contentsOfDirectory(at:self.temp,includingPropertiesForKeys:nil))?.first(where:{$0.deletingPathExtension().lastPathComponent==id}) else { self.note=msg.contains("4294967249") ? "Scanner busy. Close other scan apps or restart the Canon." : String(msg.split(separator:"\n").last ?? "Scan failed. Check the USB connection.");return }
  var page=Page(url:url,dpi:dpi,mode:mode)
+ if proof {self.proofPage=page;self.note="Select regions before final scan.";return}
+ if !regions.isEmpty{
+    let additions=regions.map{$0.apply(page)}
+    self.edit(self.pages+additions,focus:self.pages.count)
+    self.note="Review the selected regions before saving."
+    return
+ }
  if self.landscape {page.turns=1}
  if replace { self.pages[self.index]=page } else {self.pages.append(page); self.index=self.pages.count-1}
  self.dirty=true
@@ -248,6 +260,8 @@ struct Screen:View {
  @State var showLibrary=false
  @State var optionsOpen=false
  @State var reading=false
+ @State var markOpen=false
+ @State var regionsOpen=false
  @State var inspect=false
  @State var sidebar=true
  @State var adjusting=false
@@ -278,9 +292,13 @@ struct Screen:View {
  }
  Toggle("Until done",isOn:Binding(get:{s.target==0},set:{s.target=$0 ? 0:max(1,s.pages.count)}))
  }
+ HStack{
+ Button("Preview"){s.finalDPI=dpi;s.finalSize=size;s.finalMode=mode;s.scan(100,size,0,proof:true)}
+ .sheet(isPresented:Binding(get:{s.proofPage != nil},set:{if !$0{s.proofPage=nil}})){if let page=s.proofPage{RegionPanel(s:s,page:page,proof:true)}}
  Button{ if full{s.target=s.pages.count+1};s.scan(dpi,size,mode) } label:{
  Label(full ? "Add another page" : "Scan page \(s.pages.count+1)",systemImage:"scanner").frame(maxWidth:.infinity)
  }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut("r",modifiers:.command)
+ }
  Divider()
  }
  Group {
@@ -337,9 +355,13 @@ struct Screen:View {
  Button("Adjust…"){adjusting=true}.sheet(isPresented:$adjusting){Adjust(s:s,values:s.pages[s.index].fx)}
  Button("Zoom"){inspect=true}.sheet(isPresented:$inspect){Inspect(page:s.pages[s.index],compare:s.chosen.first(where:{$0 != s.index}).map{s.pages[$0]})}
  Menu("Enhance"){
+ Group {
+ Button("Mark up…"){markOpen=true}
+ Button("Exact regions…"){regionsOpen=true}
  Button("Deskew edges"){s.correctGeometry(false)}
  Button("Correct perspective"){s.correctGeometry(true)}
  Button("Auto crop"){s.detect(false)}
+ }
  Button("Separate rectangular originals"){s.detect(true)}
  Button("Detect blanks and duplicates"){s.audit(false)}
  Button("Remove likely blanks"){s.audit(true)}
@@ -351,7 +373,8 @@ struct Screen:View {
  Button("Read text…"){reading=true}.sheet(isPresented:$reading){TextReview(s:s)}
  Button("Copy image"){if let im=try? s.pages[s.index].render(){NSPasteboard.general.clearContents();NSPasteboard.general.writeObjects([NSImage(cgImage:im,size:.zero)])}}
  }
- preview(s.pages[s.index])
+ preview(s.pages[s.index]).sheet(isPresented:$regionsOpen){RegionPanel(s:s,page:s.pages[s.index],proof:false)}
+ .sheet(isPresented:$markOpen){Markup(s:s)}
  Text("Drag on the preview to crop. Reset restores the whole page.").font(.callout).foregroundColor(.secondary)
  HStack{
  pick("",Binding(get:{s.pages.indices.contains(s.index) ? s.pages[s.index].mode : 0},set:{v in change{$0.mode=v}}),modes).labelsHidden().frame(width:135)
@@ -382,6 +405,10 @@ struct Screen:View {
  }
  }.padding(20).frame(maxWidth:.infinity,maxHeight:.infinity).background(Color.primary.opacity(0.04))
  }.disabled(!s.busy.isEmpty)
+ .dropDestination(for:URL.self){urls,_ in
+     guard !urls.isEmpty,s.busy.isEmpty else{return false}
+     s.loadFiles(urls);return true
+ }
  Divider()
  HStack{
  if !s.busy.isEmpty{ProgressView().controlSize(.small);Text(s.busy);Spacer();if s.timer != nil {Button(s.paused ? "Resume":"Pause"){s.paused.toggle()};Button("Stop"){s.stopTimer()}};if s.child != nil{Button("Cancel scan"){s.child?.terminate()}}}
@@ -400,7 +427,7 @@ let studio=Studio()
 app.setActivationPolicy(.regular)
 app.delegate=studio
 let menu=NSMenu()
-for (name,items) in [("Scan",[("Quit Scan to Desktop","terminate:","q")]),("Edit",[("Undo","undo:","z"),("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")])] {
+for (name,items) in [("Scan",[("Quit ParrisScan","terminate:","q")]),("Edit",[("Undo","undo:","z"),("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")])] {
  let sub=NSMenu(title:name)
  for item in items {sub.addItem(withTitle:item.0,action:NSSelectorFromString(item.1),keyEquivalent:item.2)}
  menu.addItem(withTitle:name,action:nil,keyEquivalent:"").submenu=sub
