@@ -425,3 +425,8 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 374 Settings backup and restore
 - [x] 375 Privacy settings
 
+
+## Linux validation of existing features
+
+- VERIFIED COMPLETE for virtual SANE and Linux userland only. Commit `9ead665b6af989e9825a061f4c47b6ae13733045`, [Ubuntu 24.04 run 50575288957](https://github.com/Parris-Tech-Services/ParrisScan/actions/runs/50575288957), 2026-12-20 03:23 UTC. Three tests passed including test:0 discovery and capture, crop validation, two-page Tesseract text extraction, Tk startup under Xvfb and duplicate filename refusal.
+- IMPLEMENTED — VERIFICATION REQUIRED for Linux on the physical Canon MG3060 (001, 008, 045). Test USB and network discovery separately on Linux. Earlier macOS checks remain platform-specific.
