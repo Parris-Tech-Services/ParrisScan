@@ -14,6 +14,11 @@ struct Pages:View {
                     if !s.pages.isEmpty {
                         operations
                         ordering
+                        Button("Append to PDF as new copy…"){s.appendCopy()}
+                        Button("Split before selected pages"){s.splitSelected()}
+                        if !s.tabs.isEmpty{
+                            Menu("Move selection to"){ForEach(s.tabs){tab in Button(tab.state.name){s.moveSelection(tab.id)}}}
+                        }
                         Menu("Combine selected or all"){
                             Button("ID or Medicare • front and back"){s.compose(.card)}
                             Button("Side by side"){s.compose(.pair)}

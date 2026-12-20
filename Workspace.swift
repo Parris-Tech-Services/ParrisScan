@@ -9,31 +9,39 @@ struct Session: Codable {
     var target: Int
     var folder: URL
 
-    func persist(in root: URL) throws {
+    func persist(in root: URL,others:[Parked]=[]) throws {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        try JSONEncoder().encode(self).write(to: root.appendingPathComponent("session.json"), options: .atomic)
+        try JSONEncoder().encode(Desk(active:self,others:others)).write(to: root.appendingPathComponent("session.json"), options: .atomic)
     }
 
-    static func load(_ root: URL) throws -> Session {
-        let state = try JSONDecoder().decode(Session.self, from: Data(contentsOf: root.appendingPathComponent("session.json")))
+    static func load(_ root:URL)throws->Session{try desk(root).active}
+    static func desk(_ root:URL)throws->Desk{
+        let data=try Data(contentsOf:root.appendingPathComponent("session.json"))
+        let decoded:Desk
+        if let d=try? JSONDecoder().decode(Desk.self,from:data){decoded=d}
+        else{decoded=Desk(active:try JSONDecoder().decode(Session.self,from:data),others:[])}
+        for state in [decoded.active]+decoded.others.map({$0.state}) {
         guard state.pages.allSatisfy({ $0.dpi > 0 && (0...3).contains($0.turns) && FileManager.default.fileExists(atPath: $0.url.path) }) else {
             throw Problem("A source page is missing. The recovery folder was preserved.")
         }
-        return state
+        }
+        return decoded
     }
 }
 
 extension Studio {
     var snapshot: Session { Session(pages: pages, index: index, name: name, target: target, folder: folder) }
     func checkpoint(){
-        guard !restoring, dirty else {return}
-        do {try snapshot.persist(in: temp)}
+        guard !restoring, dirty || !tabs.isEmpty else {return}
+        do {try snapshot.persist(in: temp,others:tabs)}
         catch {note = "Recovery save failed: \(error.localizedDescription)"}
     }
     func recover(){
         guard FileManager.default.fileExists(atPath:temp.appendingPathComponent("session.json").path) else{return}
         do {
-            let state = try Session.load(temp)
+            let desk=try Session.desk(temp)
+            tabs=desk.others
+            let state=desk.active
             restoring = true
             pages = state.pages
             index = pages.indices.contains(state.index) ? state.index : 0
@@ -59,7 +67,7 @@ extension Studio {
         note = forward ? "Redone" : "Undone"
     }
     func resetDocument(){
-        guard canClear() else{return}
+        guard tabs.isEmpty,canClear(activeOnly:true) else{return}
         restoring = true
         dirty = false
         pages = []; index = 0; name = stamp()

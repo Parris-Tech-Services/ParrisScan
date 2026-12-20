@@ -122,6 +122,7 @@ func stamp() -> String {
  let f = DateFormatter();f.dateFormat="yyyy-MM-dd HH.mm.ss";return "Scan "+f.string(from:Date())
 }
 class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
+ @Published var tabs=[Parked]()
  var restoring = false
  @Published var selection = Set<Int>()
  @Published var past = [Session]()
@@ -181,10 +182,10 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  func windowShouldClose(_ sender:NSWindow)->Bool{canClear()}
  func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply{ window.isVisible && !canClear() ? .terminateCancel : .terminateNow }
  func applicationWillTerminate(_ notification:Notification){try? FileManager.default.removeItem(at:temp)}
- func canClear()->Bool{
+ func canClear(activeOnly:Bool=false)->Bool{
  if !busy.isEmpty {NSSound.beep();return false}
- if !dirty{return true}
- let a=NSAlert();a.messageText="Discard unsaved scans?";a.addButton(withTitle:"Keep editing");a.addButton(withTitle:"Discard")
+ if !(activeOnly ? dirty:hasUnsaved){return true}
+ let a=NSAlert();a.messageText=activeOnly ? "Discard this document?" : "Discard unsaved changes across all tabs?";a.addButton(withTitle:"Keep editing");a.addButton(withTitle:"Discard")
  return a.runModal() == .alertSecondButtonReturn
  }
  func scan(_ dpi:Int,_ size:Int,_ mode:Int,_ replace:Bool=false,proof:Bool=false){
@@ -381,20 +382,22 @@ struct Screen:View {
  Button("Rotate"){change{$0.turns=($0.turns+1)%4;$0.crop=CGRect(x:0,y:0,width:1,height:1)}}
  Button("Reset"){change{$0=Page(url:$0.url,dpi:$0.dpi,mode:0)}}
  Button("Rescan"){s.scan(dpi,size,mode,true)}
- Button("Delete"){deleting=true}.alert("Delete this page?",isPresented:$deleting){Button("Delete",role:.destructive){s.pages.remove(at:s.index);s.index=max(0,min(s.index,s.pages.count-1));s.dirty = !s.pages.isEmpty;s.note="Page removed."};Button("Cancel",role:.cancel){}}
+ Button("Delete"){deleting=true}.alert("Delete this page?",isPresented:$deleting){Button("Delete",role:.destructive){s.pages.remove(at:s.index);s.index=max(0,min(s.index,s.pages.count-1));s.dirty = true;s.note="Page removed."};Button("Cancel",role:.cancel){}}
  }
  HStack{slider("Brightness",\.light,-0.4...0.4);slider("Contrast",\.contrast,0.5...2);slider("Tilt",\.angle,-6...6)}
  }
  }
  var body:some View {
  VStack(spacing:0){
+ TabsBar(s:s).disabled(!s.busy.isEmpty)
+ Divider()
  HStack(spacing:0){
  setup
  Divider()
  if sidebar{Pages(s:s)}
  Divider()
  VStack{
- HStack{Button{sidebar.toggle()}label:{Image(systemName:"sidebar.left")}.help("Show or hide pages");Button("History"){showLibrary=true}.sheet(isPresented:$showLibrary){LibraryView(s:s,library:s.library)};Spacer();Button("New document"){s.resetDocument()}}
+ HStack{Button{sidebar.toggle()}label:{Image(systemName:"sidebar.left")}.help("Show or hide pages");Button("History"){showLibrary=true}.sheet(isPresented:$showLibrary){LibraryView(s:s,library:s.library)};Spacer();Button("New document"){s.newTab()}}
  Divider()
  if s.pages.indices.contains(s.index){review}else{
  Spacer()

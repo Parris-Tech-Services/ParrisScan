@@ -126,11 +126,11 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 108 Combine PDFs
 - [x] 109 Import images
 - [x] 110 Import PDFs
-- [ ] 111 Append to existing PDF
-- [ ] 112 Split PDF at selected pages
+- [x] 111 Append to existing PDF
+- [x] 112 Split PDF at selected pages
 - [x] 113 Extract selected pages
 - [x] 114 Save selection only
-- [ ] 115 Move between documents
+- [x] 115 Move between documents
 - [x] 116 Reverse order
 - [x] 117 Rotate multiple pages
 - [x] 118 Crop multiple pages
@@ -141,10 +141,10 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 123 Insert blank pages
 - [x] 124 Page numbering
 - [x] 125 Page range selection
-- [ ] 126 Multiple open documents
+- [x] 126 Multiple open documents
 - [x] 127 Side-by-side comparison
 - [x] 128 Split book spreads
-- [ ] 129 Document tabs
+- [x] 129 Document tabs
 
 ## Batch scanning
 

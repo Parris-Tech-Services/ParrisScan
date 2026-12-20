@@ -57,3 +57,5 @@ Enhance → Mark up provides freehand marks, drawn signatures, text, highlightin
 ## Hardware test
 
 Only when the scanner is idle, run `build/ParrisScan.app/Contents/MacOS/Scan --hardware-test MG3000`. This makes three physical scans on the first matching model and removes the temporary test directory after normal completion. The USB MG3060 returned a 827 × 1169 A4 preview, a 1324 × 1872 crop at 200 dpi and 1748 × 2480 A5 at 300 dpi. The two final images exported as a two-page PDF. Driver progress reported percentages. No test scan is in this repository.
+
+New tab keeps a document in the same recovery workspace. Moving between tabs clears page undo history and resets output overrides, including passwords. Split before selected pages creates new tabs. Append to PDF always writes a new unprotected copy and refuses encrypted sources. Save individual tabs before quitting.
