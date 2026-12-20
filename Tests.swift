@@ -28,5 +28,13 @@ func verify() throws {
     var fx=p;fx.fx.auto=true;fx.fx.adaptive=true;fx.fx.median=true;fx.fx.denoise=true;fx.fx.sharpness=1;fx.fx.invert=true;fx.fx.gamma=1.2;fx.fx.hue=0.5;fx.fx.kelvin=5000;fx.fx.shadows=0.2;fx.fx.red=1.2;fx.fx.descreen=true;fx.fx.dropout=2;_ = try fx.render()
     let m=try p.metrics();precondition(!m.blank && !m.colour)
     let blank=try storeImage(try canvas(200,200).makeImage()!,dpi:150,in:root);let white=try blank.metrics();precondition(white.blank)
+    let sample="Tax invoice #875\nInvoice date 12/03/2025\nDue date 12/04/2025\nTotal $345.60 incl GST\nABN 12 345 678 901\nhello@example.com"
+    let fields=Fields(text:sample)
+    precondition(fields.kind=="Invoice" && fields.csv.contains("345.60") && fields.suggested.contains("875"))
+    for ext in ["docx","txt","rtf","csv","html","md"] {
+        let bytes=try encodedText(sample,ext)
+        precondition(!bytes.isEmpty)
+    }
+    _ = try Recognition.perform(p,languages:["en-US"],automatic:true)
     print("Synthetic document tests passed")
 }

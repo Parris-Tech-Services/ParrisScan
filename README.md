@@ -13,3 +13,5 @@ Run `build/ParrisScan.app/Contents/MacOS/Scan --verify` after building to exerci
 Import converts PDF pages to images. Forms, signatures, links and existing text layers are not preserved. Enable OCR to add a new text layer. Manual duplex expects all fronts followed by all backs. Choose reverse backs if scanned in reverse order. Page commands are in the Pages menu.
 
 Adjust shows a comparison with the original. Enhance can extract rectangles as pages. Review these before using separate-file export. Colour and blank detection sample a 100 × 100 preview and duplicates use coarse luminance. These are heuristics. Inspect faint originals before discarding anything. Use Pages → Undo page change if needed.
+
+Read text runs Vision locally on the current crop or all pages. Language choices also affect PDF recognition. Corrections affect text exports only. Word and HTML contain text without page layout. Fields CSV contains rule-based suggestions for English-language documents. Check every field, especially dates, amounts and identifiers. OCR review and barcode results are transient.

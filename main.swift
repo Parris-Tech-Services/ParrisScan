@@ -64,6 +64,9 @@ func export(_ pages:[Page], _ dir:URL, _ name:String, _ format:Int, _ ocr:Bool, 
  if ocr {
  let req = VNRecognizeTextRequest()
  req.recognitionLevel = .accurate
+ req.automaticallyDetectsLanguage=UserDefaults.standard.object(forKey:"autoLanguage") as? Bool ?? true
+ let langs=(UserDefaults.standard.string(forKey:"languages") ?? "").split(separator:",").map(String.init)
+ if !langs.isEmpty {req.recognitionLanguages=langs}
  try VNImageRequestHandler(cgImage:im).perform([req])
  for item in req.results ?? [] {
  guard let str = item.topCandidates(1).first?.string else {continue}
@@ -191,6 +194,7 @@ struct Screen:View {
  @AppStorage("quality") var quality=0.88
  @State var split=false
  @State var selection=CGRect.zero
+ @State var reading=false
  @State var adjusting=false
  @State var deleting=false
  var full:Bool {s.target>0 && s.pages.count>=s.target}
@@ -290,6 +294,7 @@ struct Screen:View {
  Button("Lighten paper"){change{$0.fx.white=0.78;$0.fx.black=0.1}}
  Button("Restore colour"){change{$0.mode=0;$0.fx.auto=true;$0.fx.saturation=1.18;$0.fx.denoise=true}}
  }
+ Button("Read text…"){reading=true}.sheet(isPresented:$reading){TextReview(s:s)}
  Button("Copy image"){if let im=try? s.pages[s.index].render(){NSPasteboard.general.clearContents();NSPasteboard.general.writeObjects([NSImage(cgImage:im,size:.zero)])}}
  }
  preview(s.pages[s.index])

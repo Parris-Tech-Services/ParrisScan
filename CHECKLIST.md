@@ -26,7 +26,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Modes and presets
 
-- [ ] 020 Detect document type
+- [x] 020 Detect document type
 - [x] 021 Detect colour
 - [ ] 022 Detect paper size
 - [ ] 023 Custom named scan profiles
@@ -174,32 +174,32 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## OCR
 
-- [ ] 153 Language selector
-- [ ] 154 Simultaneous languages
-- [ ] 155 Show recognised text
-- [ ] 156 Copy text
-- [ ] 157 Search pages
-- [ ] 158 Correct recognition errors
-- [ ] 159 TXT export
-- [ ] 160 Word export
+- [x] 153 Language selector
+- [x] 154 Simultaneous languages
+- [x] 155 Show recognised text
+- [x] 156 Copy text
+- [x] 157 Search pages
+- [x] 158 Correct recognition errors
+- [x] 159 TXT export
+- [x] 160 Word export
 - [ ] 161 Excel export
-- [ ] 162 CSV data export
+- [x] 162 CSV data export
 - [ ] 163 Preserve formatting
 - [ ] 164 Table and column detection
 - [ ] 165 Heading and paragraph recognition
-- [ ] 166 Region OCR
-- [ ] 167 Confidence indicators
-- [ ] 168 Highlight uncertain words
+- [x] 166 Region OCR
+- [x] 167 Confidence indicators
+- [x] 168 Highlight uncertain words
 - [x] 169 OCR existing PDFs
 - [x] 170 OCR existing images
 - [ ] 171 Handwriting mode
-- [ ] 172 Language auto-detection controls
-- [ ] 173 Recognise barcodes
-- [ ] 174 Recognise QR codes
-- [ ] 175 Extract emails
-- [ ] 176 Extract phone numbers
-- [ ] 177 Extract websites
-- [ ] 178 Extract dates and monetary values
+- [x] 172 Language auto-detection controls
+- [x] 173 Recognise barcodes
+- [x] 174 Recognise QR codes
+- [x] 175 Extract emails
+- [x] 176 Extract phone numbers
+- [x] 177 Extract websites
+- [x] 178 Extract dates and monetary values
 - [ ] 179 Translate
 - [x] 180 Repeat OCR without rescanning
 
@@ -237,18 +237,18 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Export
 
-- [ ] 210 DOCX
-- [ ] 211 TXT
-- [ ] 212 RTF
+- [x] 210 DOCX
+- [x] 211 TXT
+- [x] 212 RTF
 - [ ] 213 XLSX
-- [ ] 214 CSV
+- [x] 214 CSV
 - [ ] 215 HEIC
 - [ ] 216 WebP
 - [ ] 217 BMP
 - [ ] 218 Multipage TIFF
 - [ ] 219 PDF/A
-- [ ] 220 HTML
-- [ ] 221 Markdown
+- [x] 220 HTML
+- [x] 221 Markdown
 - [ ] 222 EPUB
 - [ ] 223 Raw scanner data (H)
 - [ ] 224 Multiple formats at once
@@ -278,8 +278,8 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 245 Custom filename templates
 - [ ] 246 Automatic sequence numbers
 - [ ] 247 Date folders
-- [ ] 248 Document-based filenames
-- [ ] 249 OCR-based naming
+- [x] 248 Document-based filenames
+- [x] 249 OCR-based naming
 - [ ] 250 Save and open
 - [ ] 251 After-save preferences
 - [ ] 252 Send to installed apps
@@ -308,21 +308,21 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Intelligent processing
 
-- [ ] 272 Invoice detection
-- [ ] 273 Receipt detection
-- [ ] 274 Letter detection
-- [ ] 275 Bank statement detection
-- [ ] 276 ID detection
+- [x] 272 Invoice detection
+- [x] 273 Receipt detection
+- [x] 274 Letter detection
+- [x] 275 Bank statement detection
+- [x] 276 ID detection
 - [ ] 277 Supplier names
-- [ ] 278 Invoice numbers
-- [ ] 279 Invoice dates
-- [ ] 280 Due dates
-- [ ] 281 Totals and GST
-- [ ] 282 Australian ABNs
+- [x] 278 Invoice numbers
+- [x] 279 Invoice dates
+- [x] 280 Due dates
+- [x] 281 Totals and GST
+- [x] 282 Australian ABNs
 - [ ] 283 Expense categorisation
-- [ ] 284 Receipt spreadsheet export
+- [x] 284 Receipt spreadsheet export
 - [ ] 285 Business cards to Contacts
-- [ ] 286 Suggest names
+- [x] 286 Suggest names
 - [ ] 287 Suggest filing locations
 - [ ] 288 Summaries
 - [ ] 289 Document Q&A
