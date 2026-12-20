@@ -20,7 +20,7 @@ Batch & area lets you request a resolution and millimetre dimensions within the 
 
 Output controls include PDFKit password protection (up to 32 printable ASCII bytes), page marks, bookmarks, splitting and after-save actions. Passwords apply to exported PDFs only. Session files, OCR text and images are not encrypted by this option. Avoid additional JPEG compression preserves the rendered pixels. The capture helper itself receives JPEG data, so this is not raw capture. Custom output width changes image dimensions. Output DPI controls physical size. Output is staged and reread before publication. A failed batch may leave earlier verified files in place.
 
-ImageCaptureCore discovery lists USB and remote devices advertised by macOS. Selection uses the device UUID with a name fallback. Only the chosen device receives a session request. Busy retry is limited to one pre-capture attempt. Physical discovery, reconnection, non-Canon models and driver progress remain to be tested on idle hardware. The synthetic suite tests selection and removal using fake records.
+ImageCaptureCore discovery lists USB and remote devices advertised by macOS. Selection uses the device UUID with a name fallback. Only the chosen device receives a session request. Busy retry is limited to one pre-capture attempt. Reconnection and non-Canon devices still need hardware tests. The synthetic suite tests selection and removal using fake records.
 
 History is opt-in. It keeps paths, file fingerprints, timestamps, sizes and notes in a local JSON catalogue. Search PDF text reads available unlocked documents on demand. Smart collections include Today and Duplicates. Trash, restore and archive apply to records only. Clearing history leaves files alone. Output offers macOS sharing, email composition and AirDrop pickers. Printing presents a dialog for the first output file. Mounted network folders can be saved as favourites. No sharing or printing is performed by tests.
 
@@ -48,8 +48,12 @@ Omit split to keep every page. Blank, barcode and QR separators are discarded fr
 
 ## Intel Mac development build
 
-[Download the 0.2 Intel Mac build](Downloads/ParrisScan-x86_64.zip). Locally signed and unnotarized. macOS may require building from source. Leave any running scan to finish and save before opening this build. Use `./package.sh` after building to verify an extracted copy against synthetic fixtures. The current checklist records implemented code with mixed test coverage. A check is not a certification of real-device or UI behaviour. End-to-end hardware testing is pending.
+[Download the 0.2 Intel Mac build](Downloads/ParrisScan-x86_64.zip). Locally signed and unnotarized. macOS may require building from source. Leave any running scan to finish and save before opening this build. Use `./package.sh` after building to verify an extracted copy against synthetic fixtures. The current checklist records implemented code with mixed test coverage. A check is not a certification of real-device or UI behaviour. See the hardware test below.
 
-Preview requests 100 dpi. Select regions, then click Scan final with the original still in place. The scanner acquires the chosen paper area, then applies normalised crops in software. Uncropped images are retained in the local working session. Region mode bypasses timed repeats. Hardware proof testing is pending.
+Preview requests 100 dpi. Select regions, then click Scan final with the original still in place. The scanner acquires the chosen paper area, then applies normalised crops in software. Uncropped images are retained in the local working session. Region mode bypasses timed repeats. The USB MG3060 passed proof testing.
 
 Enhance → Mark up provides freehand marks, drawn signatures, text, highlighting and opaque masks. Apply renders a flattened copy. Original files and undo snapshots still exist. These are visual editing tools, not a certified redaction tool or digital signing workflow.
+
+## Hardware test
+
+Only when the scanner is idle, run `build/ParrisScan.app/Contents/MacOS/Scan --hardware-test MG3000`. This makes three physical scans on the first matching model and removes the temporary test directory after normal completion. The USB MG3060 returned a 827 × 1169 A4 preview, a 1324 × 1872 crop at 200 dpi and 1748 × 2480 A5 at 300 dpi. The two final images exported as a two-page PDF. Driver progress reported percentages. No test scan is in this repository.

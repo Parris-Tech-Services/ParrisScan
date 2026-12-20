@@ -77,3 +77,61 @@ func verify() throws {
     precondition(host.fittingSize.width<1300 && host.fittingSize.height<850)
     print("Synthetic document tests passed")
 }
+
+// Explicit hardware test. No source image, serial number or OCR content is logged.
+func hardwareTest(_ studio:Studio,_ model:String){
+    let dir=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    studio.temp=dir
+    studio.restoring=true
+    studio.target=2
+    studio.devices.refresh()
+    var phase=0
+    let limit=Date().addingTimeInterval(270)
+    func finish(_ message:String,_ status:Int32){
+        print(message)
+        try? FileManager.default.removeItem(at:dir)
+        exit(status)
+    }
+    let preferred=studio.devices.selection
+    func end(_ message:String,_ status:Int32){
+        studio.devices.selection=preferred
+        finish(message,status)
+    }
+    var last=""
+    _=Timer.scheduledTimer(withTimeInterval:0.5,repeats:true){_ in
+        if Date()>limit {studio.child?.terminate();end("Hardware timeout",1);return}
+        if studio.busy != last {last=studio.busy;print(last);fflush(stdout)}
+        if !studio.busy.isEmpty{return}
+        switch phase {
+        case 0:
+            guard let device=studio.devices.list.first(where:{$0.name.contains(model)}) else{return}
+            print(device.name,device.transport,device.driver)
+            studio.devices.selection=device.id
+            phase=1
+            studio.scan(100,0,0,proof:true)
+        case 1:
+            guard let p=studio.proofPage,let im=try? p.render() else{end(studio.note,1);return}
+            print("Preview",im.width,im.height)
+            guard abs(im.width-827)<10,abs(im.height-1169)<10 else{end("Preview dimensions wrong",1);return}
+            phase=2
+            studio.pendingRegions=[Region(CGRect(x:0.1,y:0.1,width:0.8,height:0.8))]
+            studio.scan(200,0,1)
+        case 2:
+            guard let p=studio.pages.first,let im=try? p.render() else{end(studio.note,1);return}
+            print("Region",im.width,im.height)
+            guard abs(im.width-1323)<10,abs(im.height-1871)<10 else{end("Crop dimensions wrong",1);return}
+            phase=3
+            studio.scan(300,1,0)
+        default:
+            guard studio.pages.count==2,let im=try? studio.pages[1].render() else{end(studio.note,1);return}
+            print("A5",im.width,im.height)
+            guard abs(im.width-1748)<10,abs(im.height-2480)<10 else{end("A5 dimensions wrong",1);return}
+            do{
+                let pdf=try export(studio.pages,dir,"Result",0,false,false,0.9)[0]
+                guard PDFDocument(url:pdf)?.pageCount==2 else{end("Invalid PDF",1);return}
+                end("Hardware test passed",0)
+            }catch{end(error.localizedDescription,1)}
+        }
+    }
+    app.run()
+}

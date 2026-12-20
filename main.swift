@@ -424,6 +424,7 @@ if CommandLine.arguments.contains("--verify"){
  exit(0)
 }
 let studio=Studio()
+if CommandLine.arguments.count==3,CommandLine.arguments[1]=="--hardware-test",!CommandLine.arguments[2].isEmpty {hardwareTest(studio,CommandLine.arguments[2]);exit(1)}
 app.setActivationPolicy(.regular)
 app.delegate=studio
 let menu=NSMenu()

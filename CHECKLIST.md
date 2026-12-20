@@ -4,7 +4,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Scanner and device management
 
-- [ ] 001 Discover scanners
+- [x] 001 Discover scanners
 - [x] 002 Select scanner
 - [x] 003 Live connection indicator
 - [ ] 004 Online, offline and busy status
@@ -14,7 +14,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 008 Wi-Fi and network scanners
 - [x] 009 Remember preferred scanner
 - [ ] 010 Show supported capabilities
-- [ ] 011 Model and driver details
+- [x] 011 Model and driver details
 - [x] 012 Refresh devices
 - [ ] 013 Native scanner settings window
 - [ ] 014 Other manufacturers
@@ -54,8 +54,8 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Preview and scan area
 
-- [ ] 045 Preview before final scan
-- [ ] 046 Fast low-resolution preview
+- [x] 045 Preview before final scan
+- [x] 046 Fast low-resolution preview
 - [x] 047 Pre-scan area selection
 - [x] 048 Document edge detection
 - [x] 049 Auto crop
@@ -156,7 +156,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 135 Stop at requested count
 - [x] 136 Save automatically at completion
 - [x] 137 Pause and resume batch
-- [ ] 138 Hardware progress percentage (H)
+- [x] 138 Hardware progress percentage (H)
 - [ ] 139 Estimated remaining time
 - [ ] 140 Scan queue
 - [x] 141 Batch process existing documents
@@ -388,7 +388,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 340 Quick Look
 - [ ] 341 Completion notifications
 - [x] 342 Sounds and alerts
-- [ ] 343 Detailed status
+- [x] 343 Detailed status
 - [ ] 344 Live file size
 - [x] 345 Live dimensions
 - [x] 346 Connection troubleshooting screen
