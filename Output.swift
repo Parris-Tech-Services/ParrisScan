@@ -113,6 +113,8 @@ struct OutputSheet:View{
                     Toggle("Create daily subfolder",isOn:$s.output.dated)
                     Picker("After saving",selection:$s.output.open){
                         Text("Reveal in Finder").tag(0);Text("Open default app").tag(1);Text("Open Preview").tag(2);Text("Share…").tag(3);Text("Stay here").tag(4)
+                        Text("Compose email").tag(5);Text("AirDrop…").tag(6)
+                        Text("Print first file…").tag(7);Text("Choose application…").tag(8)
                     }
                     Text("Filename tokens   {date}   {time}   {pages}").font(.caption)
                 }.padding().tabItem{Text("Files")}
@@ -125,6 +127,7 @@ struct OutputSheet:View{
 extension Studio{
     func completed(_ urls:[URL]){
         guard !urls.isEmpty else{return}
+        library.add(urls)
         switch output.open{
         case 1: urls.forEach{NSWorkspace.shared.open($0)}
         case 2: NSWorkspace.shared.open(urls,withApplicationAt:URL(fileURLWithPath:"/System/Applications/Preview.app"),configuration:.init()){_,_ in}
@@ -134,6 +137,21 @@ extension Studio{
                 share?.show(relativeTo:v.bounds,of:v,preferredEdge:.maxY)
             }
         case 4:break
+        case 5,6:
+            let service=NSSharingService(named:output.open==5 ? .composeEmail:.sendViaAirDrop)
+            if service?.canPerform(withItems:urls)==true {service?.perform(withItems:urls)}else{note="Sharing service unavailable. Files saved."}
+        case 7:
+            let url=urls[0]
+            if let doc=PDFDocument(url:url),!doc.isLocked,let op=doc.printOperation(for:NSPrintInfo.shared,scalingMode:.pageScaleToFit,autoRotate:true){
+                op.run()
+            }else if let image=NSImage(contentsOf:url),url.pathExtension.lowercased() != "pdf"{
+                let view=NSImageView(frame:NSPrintInfo.shared.imageablePageBounds)
+                view.imageScaling = .scaleProportionallyUpOrDown;view.image=image
+                NSPrintOperation(view:view).run()
+            }else{note="Open the saved file to print it."}
+        case 8:
+            let p=NSOpenPanel();p.allowedContentTypes=[.applicationBundle];p.directoryURL=URL(fileURLWithPath:"/Applications")
+            if p.runModal() == .OK,let app=p.url{NSWorkspace.shared.open(urls,withApplicationAt:app,configuration:.init()){_,_ in}}
         default:NSWorkspace.shared.activateFileViewerSelecting(urls)
         }
     }

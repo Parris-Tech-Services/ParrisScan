@@ -233,7 +233,7 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 206 Certificate signing
 - [ ] 207 Permission controls
 - [x] 208 Open in Preview after save
-- [ ] 209 Direct printing
+- [x] 209 Direct printing
 
 ## Export
 
@@ -260,21 +260,21 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 
 ## Destinations
 
-- [ ] 230 Email
-- [ ] 231 Photocopy mode
+- [x] 230 Email
+- [x] 231 Photocopy mode
 - [x] 232 Scan to clipboard
 - [x] 233 macOS Share menu
-- [ ] 234 AirDrop
+- [x] 234 AirDrop
 - [ ] 235 Google Drive integration
 - [ ] 236 OneDrive integration
 - [ ] 237 Dropbox integration
-- [ ] 238 iCloud Drive shortcut
-- [ ] 239 Network folder shortcuts
+- [x] 238 iCloud Drive shortcut
+- [x] 239 Network folder shortcuts
 - [ ] 240 NAS profiles
 - [ ] 241 Multiple destinations
 - [x] 242 Remember destination across launches
-- [ ] 243 Favourite folders
-- [ ] 244 Recent folders
+- [x] 243 Favourite folders
+- [x] 244 Recent folders
 - [x] 245 Custom filename templates
 - [x] 246 Automatic sequence numbers
 - [x] 247 Date folders
@@ -282,28 +282,28 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [x] 249 OCR-based naming
 - [x] 250 Save and open
 - [x] 251 After-save preferences
-- [ ] 252 Send to installed apps
+- [x] 252 Send to installed apps
 
 ## Library
 
-- [ ] 253 Scan history
-- [ ] 254 Recent scans
-- [ ] 255 Searchable library
-- [ ] 256 Document thumbnails
-- [ ] 257 Reopen previous documents
-- [ ] 258 History by date
-- [ ] 259 Categories
-- [ ] 260 Tags
-- [ ] 261 Favourites
-- [ ] 262 Smart folders
-- [ ] 263 Full-text search
-- [ ] 264 Duplicate files
+- [x] 253 Scan history
+- [x] 254 Recent scans
+- [x] 255 Searchable library
+- [x] 256 Document thumbnails
+- [x] 257 Reopen previous documents
+- [x] 258 History by date
+- [x] 259 Categories
+- [x] 260 Tags
+- [x] 261 Favourites
+- [x] 262 Smart folders
+- [x] 263 Full-text search
+- [x] 264 Duplicate files
 - [ ] 265 Version history
-- [ ] 266 Notes
-- [ ] 267 Trash and restore
-- [ ] 268 Archive old files
+- [x] 266 Notes
+- [x] 267 Trash and restore
+- [x] 268 Archive old files
 - [ ] 269 Automatic filing rules
-- [ ] 270 Storage usage
+- [x] 270 Storage usage
 - [ ] 271 Backup and restore
 
 ## Intelligent processing
@@ -423,5 +423,5 @@ Stable IDs follow the original inventory in order. Related requests stay separat
 - [ ] 372 Version information
 - [ ] 373 Software updates
 - [ ] 374 Settings backup and restore
-- [ ] 375 Privacy settings
+- [x] 375 Privacy settings
 

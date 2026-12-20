@@ -156,6 +156,7 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  @Published var mmHeight=297
  var remaining=0
  @Published var output=OutputOptions()
+ let library=Library()
  var share:NSSharingServicePicker?
  let devices=Discovery()
  @Published var timeout=180
@@ -244,6 +245,7 @@ struct Screen:View {
  @AppStorage("profiles") var profiles=Data()
  @State var batching=false
  @State var selection=CGRect.zero
+ @State var showLibrary=false
  @State var optionsOpen=false
  @State var reading=false
  @State var adjusting=false
@@ -288,10 +290,7 @@ struct Screen:View {
  Toggle("Separate PDF for each page",isOn:$s.split)
  }else{Text("One image per page").foregroundColor(.secondary)}
  if format<2{HStack{Text("Quality");Slider(value:$quality,in:0.5...1);Text("\(Int(quality*100))%")}}
- HStack{Text(s.folder.lastPathComponent).lineLimit(1);Spacer();Button("Choose folder…"){
- let p=NSOpenPanel();p.canChooseFiles=false;p.canChooseDirectories=true;p.canCreateDirectories=true
- if p.runModal() == .OK,let url=p.url{s.folder=url}
- }}
+ HStack{Text(s.folder.lastPathComponent).lineLimit(1);Spacer();FolderMenu(s:s)}
  Spacer(minLength:0)
  Button{ s.save(format,ocr,s.split,quality) }label:{Label("Save \(s.pages.count) page"+(s.pages.count==1 ? "" : "s"),systemImage:"square.and.arrow.down").frame(maxWidth:.infinity)}
  .controlSize(.large).disabled(s.pages.isEmpty).keyboardShortcut("s")
@@ -367,7 +366,7 @@ struct Screen:View {
  Pages(s:s)
  Divider()
  VStack{
- HStack{Text("Page review").font(.title2.bold());Spacer();Button("New document"){s.resetDocument()}}
+ HStack{Button("History"){showLibrary=true}.sheet(isPresented:$showLibrary){LibraryView(s:s,library:s.library)};Spacer();Button("New document"){s.resetDocument()}}
  Divider()
  if s.pages.indices.contains(s.index){review}else{
  Spacer()

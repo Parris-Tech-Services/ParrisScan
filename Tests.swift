@@ -52,5 +52,10 @@ func verify() throws {
     let split=try export([p,b],root,"Split",0,false,false,0.9,opts)
     precondition(split.count==2)
     let discovery=Discovery();let previous=discovery.selection;discovery.selection="test";discovery.update([DeviceInfo(id:"test",name:"Example",transport:"USB",driver:"",capabilities:"")]);precondition(discovery.selected?.name=="Example");discovery.update([]);precondition(discovery.selected==nil);discovery.selection=previous
+    let library=Library(root:root);library.items=[Record(pdf),Record(pdf)]
+    precondition(library.filtered("",3).count==2)
+    library.items[0].tags="important";library.items[1].deleted=true;library.commit()
+    let restored=Library(root:root)
+    precondition(restored.filtered("important",0)==[0] && restored.filtered("",4)==[1])
     print("Synthetic document tests passed")
 }
