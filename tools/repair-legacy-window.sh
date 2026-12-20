@@ -3,7 +3,27 @@
 # scanner settings, saved PDFs, or existing scan recovery folders.
 set -euo pipefail
 umask 077
-app="$HOME/Desktop/Scan to Desktop.app"
+# Prefer the standard installation location, but never silently choose
+# between multiple copies. An explicit app path disambiguates.
+if [[ "$#" -gt 1 ]]; then
+  echo "Usage: $0 [/path/to/Scan to Desktop.app]" >&2; exit 1
+fi
+if [[ "$#" == 1 ]]; then
+  app="$1"
+else
+  candidates=()
+  for candidate in "/Applications/Scan to Desktop.app" "$HOME/Applications/Scan to Desktop.app" "$HOME/Desktop/Scan to Desktop.app"; do
+    if [[ -d "$candidate" ]]; then candidates+=("$candidate"); fi
+  done
+  if [[ "${#candidates[@]}" != 1 ]]; then
+    echo "Expected exactly one installed Scan to Desktop app; specify its full path. No changes made." >&2; exit 1
+  fi
+  app="${candidates[0]}"
+fi
+[[ "$app" == /* && "${app##*/}" == "Scan to Desktop.app" ]] || {
+  echo "Expected an absolute path to Scan to Desktop.app; no changes made." >&2; exit 1;
+}
+echo "Repair target: $app"
 exe="$app/Contents/MacOS/Scan"
 expected_id="au.local.CanonDesktopScan"
 plist="$app/Contents/Info.plist"
@@ -31,6 +51,7 @@ fi
 if /usr/bin/pgrep -f '/Scan to Desktop\.app/Contents/MacOS/(Scan|Capture)( |$)' >/dev/null; then
   echo "Scan to Desktop is still running. Save any open document and quit before running this repair." >&2; exit 1
 fi
+[[ -w "$(dirname "$app")" ]] || { echo "Cannot replace the app in its current folder; no changes made. Do not run this GUI repair as root." >&2; exit 1; }
 command -v python3 >/dev/null
 xcrun --find swiftc >/dev/null
 work=$(mktemp -d "$HOME/Desktop/.scan-window-repair.XXXXXX")
