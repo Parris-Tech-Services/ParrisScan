@@ -173,6 +173,8 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  recover()
  devices.refresh()
  window = NSWindow(contentRect:NSRect(x:0,y:0,width:1140,height:690),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+ // Studio owns this window until application termination, not AppKit close.
+ window.isReleasedWhenClosed=false
  window.delegate=self
  window.title="ParrisScan"
  window.contentView=NSHostingView(rootView:Screen(s:self))
@@ -181,7 +183,7 @@ class Studio:NSObject,ObservableObject,NSApplicationDelegate,NSWindowDelegate {
  }
  func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool{true}
  func windowShouldClose(_ sender:NSWindow)->Bool{canClear()}
- func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply{ window.isVisible && !canClear() ? .terminateCancel : .terminateNow }
+ func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply{ window?.isVisible == true && !canClear() ? .terminateCancel : .terminateNow }
  func applicationWillTerminate(_ notification:Notification){try? FileManager.default.removeItem(at:temp)}
  func canClear(activeOnly:Bool=false)->Bool{
  if !busy.isEmpty {NSSound.beep();return false}
